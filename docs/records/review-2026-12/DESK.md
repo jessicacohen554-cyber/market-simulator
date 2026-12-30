@@ -15,6 +15,7 @@ forecast skill before spending more.
 | D3 | 2026-12-30 | **Measured outage overlays in a backcast are accepted practice.** Not a deduction, caveat or criticism. |
 | D4 | 2026-12-30 | ~~Kill the MILP~~ (replaced by D5) (unit commitment and its RUC stage). Git history and the dated records keep the evidence. |
 | D5 | 2026-12-30 | **Archive the MILP; do not remove the code.** It stays in place, off by default, with no further development. |
+| D6 | 2026-12-30 | **Backcast price and fuel mix must stay accurate, alongside CO2.** Any new rubric keeps all three as pass/fail. |
 
 ## Lanes
 
