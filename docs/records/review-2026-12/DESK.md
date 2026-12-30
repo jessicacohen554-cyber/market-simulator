@@ -24,7 +24,7 @@ forecast skill before spending more.
 | L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
-| L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
+| L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | done, spot-checked |
 | L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
 | LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
 | L7 documentation | 7 | written last, after the cuts | docs only | waiting |
@@ -59,13 +59,16 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L6 | "Imports carry zero CO2" | **narrowed:** true for the main total and for regional isolation, but the exporter does write a separate `import_co2_mt_reported` line, mostly at a default factor |
 | L9 | 2025 scored on the final EIA-923: 51 pass, 3 fail, NYISO CALIBRATED to NOT-YET | confirmed: script re-run. Not adopted; rubric change needs an owner ruling (rule 37) |
 | L9 | SPP 2026 availability | open: the folder-listing call was denied by the permission check. Not retried; needs the owner |
+| L8 | SPP 2019-20 CO2 actual about 50 Mt too high (plant 2953 output fault) | confirmed: EIA-923 shows 1.18 TWh in 2019 |
+| L8 | Corrected CO2: model 3.3 % vs 5.9 % last year vs 2.8 % price rule (52 region-years) | table reproduced from `baselines.csv`. **Narrowed:** the 2.8 % rule borrows the model's own fossil total, so it is a test of the dispatch split, not a stand-alone alternative to the model |
 
 ## Waiting on the owner
 
 | # | Decision |
 |---|---|
 | Q1 | Score 2025 as a final year (NYISO becomes NOT-YET) |
-| Q2 | Score the model's own CO2 and make it pass/fail again |
+| Q2 | Adopt the five-metric rubric with the model's own CO2 first (L8) |
 | Q3 | Freeze the in-house build and retirement logic; borrow fleets from ReEDS or PyPSA-USA |
 | Q4 | Weekly capture of ERCOT wind/solar potential (kept online for 7 days only) |
 | Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
+| Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
