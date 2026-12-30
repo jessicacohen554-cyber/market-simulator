@@ -1,0 +1,85 @@
+name	status	type	bytes	last_modified	head	url
+eia930 6mo balance 2026H1	200	application/octet-stream	8638266	Tue, 29 Dec 2026 15:44:33 GMT	"Balancing Authority","Data Date","Hour Number","Local Time at End of Hour","UTC	https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jan_Jun.csv
+eia930 6mo balance 2026H2	200	application/octet-stream	8795977	Tue, 29 Dec 2026 15:44:39 GMT	"Balancing Authority","Data Date","Hour Number","Local Time at End of Hour","UTC	https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jul_Dec.csv
+eia930 6mo interchange 2026H2	200	application/octet-stream	9143328	Tue, 29 Dec 2026 15:44:40 GMT	"Balancing Authority","Data Date","Hour Number","Directly Interconnected Balanci	https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_INTERCHANGE_2026_Jul_Dec.csv
+eia930 6mo subregion 2026H2	200	application/octet-stream	2336451	Tue, 29 Dec 2026 15:44:40 GMT	"Balancing Authority","Data Date","Hour Number","Sub-Region","Demand (MW)","Loca	https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_SUBREGION_2026_Jul_Dec.csv
+eia923 2025	200	application/x-zip-compressed	23340452	Fri, 11 Sep 2026 13:28:33 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/data/eia923/xls/f923_2025.zip
+eia923 2026	200	application/x-zip-compressed	18281855	Sat, 19 Dec 2026 02:02:15 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/data/eia923/xls/f923_2026.zip
+eia860 2025	200	application/x-zip-compressed	23622347	Thu, 10 Sep 2026 16:20:14 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/data/eia860/xls/eia8602025.zip
+eia860m nov2026	200	application/vnd.openxmlformats-officedoc	14042136	Tue, 22 Dec 2026 14:27:01 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/data/eia860m/xls/november_generator2026.xlsx
+eia860m oct2026	200	text/html; charset=UTF-8	14363		<!doctype html>|<html>|<head>| <title>Electricity - U.S. Energy Information Admi	https://www.eia.gov/electricity/data/eia860m/xls/october_generator2026.xlsx
+eia860m sep2026	200	text/html; charset=UTF-8	14363		<!doctype html>|<html>|<head>| <title>Electricity - U.S. Energy Information Admi	https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+eia861 2025	200	application/x-zip-compressed	4756816	Wed, 07 Oct 2026 13:48:05 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip
+eia henry hub daily xls	200	application/vnd.ms-excel	297472	Wed, 23 Dec 2026 14:15:12 GMT	........................;..... .................;...........>...............?...	https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDd.xls
+eia delivered gas TX xls	200	application/vnd.ms-excel	40960	Wed, 25 Nov 2026 19:45:03 GMT	........................;..... .................J...........M...............N...	https://www.eia.gov/dnav/ng/hist_xls/N3045TX3m.xls
+eia NYH ULSD daily xls	200	application/vnd.ms-excel	300544	Wed, 23 Dec 2026 17:07:50 GMT	........................;..... .................A...........D...............E...	https://www.eia.gov/dnav/pet/hist_xls/EER_EPD2DXL0_PF4_Y35NY_DPGd.xls
+eia NGWU archive	404	text/html; charset=UTF-8	46473		<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.or	https://www.eia.gov/naturalgas/weekly/archivenew_ngwu/2026/12_17/
+eia coal annual report	200	text/html; charset=UTF-8	17537		<!doctype html>|<html>||<head>| <title>Annual Coal Reports - U.S. Energy Informa	https://www.eia.gov/coal/annual/
+eia coal markets weekly	200	text/html; charset=UTF-8	18391		|<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.o	https://www.eia.gov/coal/markets/
+eia ICE wholesale 2026	200	application/vnd.openxmlformats-officedoc	94046	Tue, 22 Dec 2026 18:44:20 GMT	(zip/xlsx bytes)	https://www.eia.gov/electricity/wholesale/xls/ice_electric-2026.xlsx
+eia NE dashboard pdf	200	application/pdf			%PDF-1.4|%....|1 0 obj|<</Title (New England Energy Report)|/Creator (Mozilla/5.	https://www.eia.gov/dashboard/new-england-energy-api/archives/202612/20261215_new_england_dashboard.pdf
+eia api v2 (no key)	403	application/json			{|  "error": {|    "code": "API_KEY_MISSING",|    "message": "No api_key was sup	https://api.eia.gov/v2/natural-gas/pri/sum/
+eia AEO2026 page	200	text/html; charset=UTF-8	16416		<!doctype html>|<html>||<head>| <title>|  Annual Energy Outlook 2026 -|  U.S. En	https://www.eia.gov/outlooks/aeo/
+campd bulk TX 2026Q2	403	application/xml			<?xml version="1.0" encoding="UTF-8"?>|<Error><Code>AccessDenied</Code><Message>	https://api.epa.gov/easey/bulk-files/emissions/hourly/state/emissions-hourly-2026-tx.csv
+campd bulk TX Q3	200	text/csv		Tue, 29 Dec 2026 09:02:44 GMT	"State","Facility Name","Facility ID","Unit ID","unit_id","Associated Stacks","D	https://api.epa.gov/easey/bulk-files/emissions/hourly/quarter/emissions-hourly-2026-q3.csv
+campd facilities api DEMO_KEY	200	application/json; charset=utf-8			{"items":[{"stateCode":"DE","facilityName":"Christiana Substation","facilityId":	https://api.epa.gov/easey/facilities-mgmt/facilities/attributes?year=2026&stateCode=DE&page=1&perPage=1&api_key=DEMO_KEY
+egrid page	200	text/html; charset=UTF-8		Tue, 29 Dec 2026 21:13:26 GMT	|||<!DOCTYPE html>|<html lang="en" dir="ltr" prefix="og: https://ogp.me/ns#" cla	https://www.epa.gov/egrid/download-data
+epa NEEDS	200	text/html; charset=UTF-8		Tue, 29 Dec 2026 23:34:40 GMT	|||<!DOCTYPE html>|<html lang="en" dir="ltr" prefix="og: https://ogp.me/ns#" cla	https://www.epa.gov/power-sector-modeling/national-electric-energy-data-system-needs
+ercot icedoc DAM SPP	200				{"ListDocsByRptTypeRes":{"DocumentList":[{"Document":{"ExpiredDate":"4712-12-31T	https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13060
+ercot icedoc RTM SPP	200				{"ListDocsByRptTypeRes":{"DocumentList":[{"Document":{"ExpiredDate":"4712-12-31T	https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13061
+ercot icedoc 60d SCED	200				{"ListDocsByRptTypeRes":{"DocumentList":[{"Document":{"ExpiredDate":"2030-12-30T	https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13052
+ercot icedoc 60d DAM	200				{"ListDocsByRptTypeRes":{"DocumentList":[{"Document":{"ExpiredDate":"2030-12-30T	https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13051
+ercot native load 2026	200	application/zip	996173	Tue, 08 Dec 2026 14:20:00 GMT	(zip/xlsx bytes)	https://www.ercot.com/files/docs/2026/02/10/Native_Load_2026.zip
+ercot load page	200	text/html;charset=UTF-8			<!DOCTYPE html>|<html lang="en">|    |    <head>|            <meta name="keyword	https://www.ercot.com/gridinfo/load/load_hist
+caiso oasis DAM LMP dec2026	200	application/x-zip-compressed			(zip/xlsx bytes)	https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_LMP&version=12&market_run_id=DAM&startdatetime=20261215T08:00-0000&enddatetime=20261216T08:00-0000&node=TH_NP15_GEN-APND
+caiso outlook fuelsource	200	text/csv		Sat, 19 Dec 2026 00:24:23 GMT	Time,Solar,Wind,Geothermal,Biomass,Biogas,Small hydro,Coal,Nuclear,Natural Gas,L	https://www.caiso.com/outlook/history/20261215/fuelsource.csv
+caiso prior-trade-date outages	200	application/vnd.openxmlformats-officedoc	164274	Wed, 16 Dec 2026 16:33:39 GMT	(zip/xlsx bytes)	https://www.caiso.com/documents/curtailed-non-operational-generator-prior-trade-date-report-20261215.xlsx
+nyiso DAM LBMP nov	200	application/zip	103399	Sun, 29 Nov 2026 14:32:17 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/damlbmp/20261101damlbmp_zone_csv.zip
+nyiso DAM LBMP dec	200	application/zip	104993	Tue, 29 Dec 2026 14:32:14 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/damlbmp/20261201damlbmp_zone_csv.zip
+nyiso RT LBMP nov	200	application/zip	1026353	Tue, 01 Dec 2026 04:57:10 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/realtime/20261101realtime_zone_csv.zip
+nyiso pal load nov	200	application/zip	303764	Tue, 01 Dec 2026 05:12:04 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/pal/20261101pal_csv.zip
+nyiso fuelmix nov	200	application/zip	295095	Tue, 01 Dec 2026 05:15:02 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/rtfuelmix/20261101rtfuelmix_csv.zip
+nyiso DA AS nov	200	application/zip	44481	Sun, 29 Nov 2026 15:30:10 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/damasp/20261101damasp_csv.zip
+nyiso interface flows nov	200	application/zip	986868	Tue, 01 Dec 2026 05:15:05 GMT	(zip/xlsx bytes)	http://mis.nyiso.com/public/csv/ExternalLimitsFlows/20261101ExternalLimitsFlows_csv.zip
+nyiso genbids aug	200	application/zip	4390559	Tue, 01 Dec 2026 12:21:38 GMT	(zip/xlsx bytes)	https://mis.nyiso.com/public/csv/biddata/20260801biddata_genbids_csv.zip
+miso da expost lmp	200	application/octet-stream		Mon, 14 Dec 2026 18:49:39 GMT	Day Ahead Market ExPost LMPs|12/15/2026||,,,All Hours-Ending are Eastern Standar	https://docs.misoenergy.org/marketreports/20261215_da_expost_lmp.csv
+miso rt final lmp	200	application/octet-stream		Sat, 19 Dec 2026 11:19:37 GMT	Realtime Market LMPs|12/15/2026||,,,All Hours-Ending are Eastern Standard Time (	https://docs.misoenergy.org/marketreports/20261215_rt_lmp_final.csv
+miso asm rtmcp	200	application/octet-stream		Fri, 18 Dec 2026 16:49:37 GMT	Real Time Market MCPs.,Not settlement quality data.||12/15/2026,,All Hours-Endin	https://docs.misoenergy.org/marketreports/20261215_asm_rtmcp_final.csv
+miso mom outages	200	application/octet-stream		Tue, 15 Dec 2026 23:52:28 GMT	(zip/xlsx bytes)	https://docs.misoenergy.org/marketreports/20261215_mom.xlsx
+miso sr_gfm genmix	200	application/octet-stream		Tue, 15 Dec 2026 10:49:51 GMT	(zip/xlsx bytes)	https://docs.misoenergy.org/marketreports/20261215_sr_gfm.xlsx
+miso rf_al load	200	application/octet-stream		Tue, 15 Dec 2026 06:19:44 GMT	........................>..... .................................................	https://docs.misoenergy.org/marketreports/20261215_rf_al.xls
+miso da offers	200	application/octet-stream		Mon, 14 Dec 2026 06:19:43 GMT	(zip/xlsx bytes)	https://docs.misoenergy.org/marketreports/20260915_da_co.zip
+miso apim pricing (no key)	401	application/json	152		{ "statusCode": 401, "message": "Access denied due to missing subscription key. 	https://apim.misoenergy.org/pricing/v1/day-ahead/2026-12-15/lmp-expost
+spp DA LMP	404		0			https://portal.spp.org/file-browser-api/download/da-lmp-by-location?path=/2026/12/By_Day/DA-LMP-SL-202612150100.csv
+spp genmix	404		0			https://portal.spp.org/file-browser-api/download/generation-mix-historical?path=/GenMix_2026.csv
+spp hourly load	404		0			https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/12/HOURLY_LOAD-20261215.csv
+spp OR MCP	404		0			https://portal.spp.org/file-browser-api/download/operating-reserves?path=%2F2026%2F2026.zip
+spp outage capacity	404		0			https://portal.spp.org/file-browser-api/download/capacity-of-generation-on-outage?path=%2F2026%2F12%2FCapacity-Gen-Outage-2026121508.csv
+isone RT LMP static	200	text/csv	2420624	Wed, 16 Dec 2026 19:40:24 GMT	"C","Real-Time Energy Market Hourly LMP Report"|"C","Filename: lmp_rt_final_2026	https://www.iso-ne.com/static-transform/csv/histRpts/rt-lmp/lmp_rt_final_20261215.csv
+isone DA LMP static	200	text/csv	2459877	Mon, 14 Dec 2026 18:07:35 GMT	"C","Day-Ahead Energy Market Hourly LMP Report"|"C","Filename: WW_DALMP_ISO_2026	https://www.iso-ne.com/static-transform/csv/histRpts/da-lmp/WW_DALMP_ISO_20261215.csv
+isone SMD hourly 2026	200	application/vnd.openxmlformats-officedoc	7190714		(zip/xlsx bytes)	https://www.iso-ne.com/static-assets/documents/100032/2026_smd_hourly.xlsx
+isone morning report	200	text/csv			"C","ISO New England Inc. Operational Capacity Update Report"|"C","Filename: mor	https://www.iso-ne.com/transform/csv/morningreport?start=20261215&end=20261215
+isonewswire gas index	403	text/html	146		<html>|<head><title>403 Forbidden</title></head>|<body>|<center><h1>403 Forbidde	https://isonewswire.com/wp-json/wp/v2/posts?per_page=1
+pjm dataminer settings	200	application/json	377	Tue, 01 Dec 2026 05:27:06 GMT	{|    "baseUrl":  "https://api.pjm.com/api/v1",|    "baseAdminUrl":  "http://loc	https://dataminer2.pjm.com/config/settings.json
+pjm marginal fuel	200	text/html	69877		<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.or	https://www.monitoringanalytics.com/data/marginal_fuel.shtml
+pjm.com page	200	text/html; charset=utf-8			||<!DOCTYPE html>|<html class="no-js">|<head id="Head1">|    <!-- Google Tag Man	https://www.pjm.com/markets-and-operations/rpm
+bpa paths	200	text/html; charset=utf-8	13156		||<!DOCTYPE html>||<html xmlns="http://www.w3.org/1999/xhtml">|<head><title>| BP	https://transmission.bpa.gov/Business/Operations/Paths/
+crohms	200	text/plain; charset=UTF-8			|{|   "GCL": {|      "HUC": "",|      "active_flag": "T",|      "coordinates": {	https://public.crohms.org/dd/common/web_service/webexec/getjson?query=%5B%22GCL.Flow-Out.Ave.1Hour.1Hour.CBT-REV%22%5D&startdate=12/14/2026&enddate=12/15/2026
+weim ELAP oasis	200	application/x-zip-compressed			(zip/xlsx bytes)	https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_INTVL_LMP&version=3&market_run_id=RTM&startdatetime=20261215T08:00-0000&enddatetime=20261215T09:00-0000&node=ELAP_BPAT-APND
+soco energy auction	200	text/html		Wed, 30 Dec 2026 01:02:25 GMT	...<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">|<html>|<head>|	https://www.southerngeneration.com/auctionpub/index.html
+seem	403	text/html; charset=UTF-8			<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta htt	https://southeastenergymarket.com/
+ferc714	403	text/html; charset=UTF-8			<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta htt	https://www.ferc.gov/industries-data/electric/general-information/electric-industry-forms/form-no-714-annual-electric/data
+zenodo pudl	200	application/json			{"hits": {"hits": [{"created": "2026-08-04T15:10:27.150351+00:00", "modified": "	https://zenodo.org/api/records/?q=ferc714&size=1
+rggi auctions	200	text/html; charset=utf-8	10673	Tue, 29 Dec 2026 23:38:57 GMT	<!DOCTYPE html>|<html  lang="en" dir="ltr">|  <head>|    <meta charset="utf-8" /	https://www.rggi.org/auctions/auction-results/prices-volumes
+carb auction	200	text/html; charset=UTF-8		Sat, 19 Dec 2026 17:17:29 GMT	|<!DOCTYPE html>|<html lang="en" dir="ltr" class="no-js">|  <head>|    <meta cha	https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/auction-information/auction-notices-and-reports
+wa ecology auction	403	text/html	179		<html>|<head><title>403 Forbidden</title></head>|<body>|<center><h1>403 Forbidde	https://ecology.wa.gov/air-climate/climate-commitment-act/auctions
+nrc reactor status 2026	200	text/plain; charset=utf-8	101144		ReportDt|Unit|Power|12/29/2026 12:00:00 AM|Arkansas Nuclear 1|100|12/29/2026 12:	https://www.nrc.gov/reading-rm/doc-collections/event-status/reactor-status/2026/2026PowerStatus.txt
+noaa ghcn	200	text/csv	8449897	Mon, 28 Dec 2026 15:13:32 GMT	"STATION","DATE","LATITUDE","LONGITUDE","ELEVATION","NAME","PRCP","PRCP_ATTRIBUT	https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00012960.csv
+nasa power	200	text/csv	492		-BEGIN HEADER-|NASA/POWER Source Native Resolution Hourly Data |Dates (month/day	https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=WS50M&community=RE&longitude=-100&latitude=32&start=20261201&end=20261201&format=CSV
+nrel atb s3 2025	200	application/xml			<?xml version="1.0" encoding="UTF-8"?>|<ListBucketResult xmlns="http://s3.amazon	https://oedi-data-lake.s3.amazonaws.com/?list-type=2&prefix=ATB/electricity/csv/&delimiter=/
+bls ppi	200	application/json	1064		{"status":"REQUEST_SUCCEEDED","responseTime":16,"message":[],"Results":{|"series	https://api.bls.gov/publicAPI/v2/timeseries/data/WPU051
+lbnl queue / none	403	text/html; charset=UTF-8			<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta htt	https://emp.lbl.gov/queues
+ieso	200	text/html;charset=ISO-8859-1			<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">|<html>| <head>|  <title>	https://reports-public.ieso.ca/public/
+boc fx	200	text/csv; charset=utf-8	277		..."TERMS AND CONDITIONS"|"https://www.bankofcanada.ca/terms/"||"SERIES"|"id","l	https://www.bankofcanada.ca/valet/observations/FXUSDCAD/csv?recent=1
+stb ep724	200	text/html; charset=UTF-8			|<!DOCTY	https://www.stb.gov/reports-data/rail-service-data/
+socalgas envoy	200	text/html	331	Fri, 01 Feb 1980 08:00:00 GMT	<!DOCTYPE html>||<html lang="en">|<head>|<meta http-equiv="pragma" content="no-c	https://www.socalgas-envoy.com/

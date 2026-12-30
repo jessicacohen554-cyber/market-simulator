@@ -21,11 +21,11 @@ forecast skill before spending more.
 |---|---|---|---|---|
 | L1 cleanup map | 1 | `L1-cleanup.md` | no | launched |
 | L2 speed | 2 | `L2-speed.md` | no | launched |
-| L3 critical review | 3 | `L3-critical-review.md` | no | launched |
-| L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
-| L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | launched |
-| L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
-| L9 2026 data | 9 | `L9-data-2026.md` | no | launched |
+| L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
+| L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | done, spot-checked |
+| L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
+| L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | done, spot-checked |
+| L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
 | LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
 | L7 documentation | 7 | written last, after the cuts | docs only | waiting |
 
@@ -44,3 +44,37 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
   for every claim. Label each claim **measured** (you ran it), **read** (a repo record says so) or **inferred**.
 - Repo records, including this desk, were written by earlier AI sessions. Check them; do not trust them.
 - "Nothing found" and "could not determine" are valid results. Do not pad and do not soften.
+
+## Desk checks
+
+| Lane | Claim checked | Result |
+|---|---|---|
+| L3 | The scored CO2 is model TWh x same-year measured class intensity, not the model's own CO2 | confirmed: `_fossil_co2`, `scripts/render_calibration_html.py:1065`, called with the benchmark's intensity |
+| L3 | SPP 2019-20 "actual" CO2 is corrupt | confirmed: 169-182 Mt against 119 Mt in 2021, on similar fossil TWh. The desk's first 3.4 % / 7.3 % / r 0.93 figures included these years and used the flattering metric; do not quote them |
+| L3 | ERCOT forecast reference case sheds 12.9 % of load in 2030 | confirmed: invariant I3 FAIL, 127 TWh unserved, reserve margin -25 % |
+| L3 | Response slopes and outage-window idling | not yet checked by the desk |
+| L6 | Plant-level CO2 absolute error 16-29 % in 2024 (net 0 to -6 %) | confirmed: script re-run, same table |
+| L6 | Fossil-only rate labelled as the Scope 2 location-based factor | confirmed: `src/market_sim/results/emissions.py:47` |
+| L6 | Wind/solar credits end after 2027 for every project; Virginia missing from RGGI | confirmed in code (`scenarios.py:5870`, `capacity_market.py:353`); the outside sources (KPMG, ICAP) say what the report says |
+| L6 | "Imports carry zero CO2" | **narrowed:** true for the main total and for regional isolation, but the exporter does write a separate `import_co2_mt_reported` line, mostly at a default factor |
+| L9 | 2025 scored on the final EIA-923: 51 pass, 3 fail, NYISO CALIBRATED to NOT-YET | confirmed: script re-run. Not adopted; rubric change needs an owner ruling (rule 37) |
+| L9 | SPP 2026 availability | open: the folder-listing call was denied by the permission check. Not retried; needs the owner |
+| L8 | SPP 2019-20 CO2 actual about 50 Mt too high (plant 2953 output fault) | confirmed: EIA-923 shows 1.18 TWh in 2019 |
+| L8 | Corrected CO2: model 3.3 % vs 5.9 % last year vs 2.8 % price rule (52 region-years) | table reproduced from `baselines.csv`. **Narrowed:** the 2.8 % rule borrows the model's own fossil total, so it is a test of the dispatch split, not a stand-alone alternative to the model |
+| L4 | Forecast solar cut by the 2024 construction ramp: MISO -32 %, NYISO -22 %, ERCOT -16 % | confirmed: script re-run, and the totals equal the stored 2026 runs |
+| L4 | Forecast starting fleet stale: MISO solar 7.0 vs 20.8 GW, ERCOT 38.0 vs 30.0 GW | confirmed: script re-run |
+| L4 | Transmission losses generated twice in PJM, CAISO, NYISO (0.3-1.3 %) | energy gap confirmed from the keepers; the cause was not separately checked |
+| L4 | Carbon prices escalate at a nominal 7 % in a constant-dollar model | confirmed in code |
+| L4 | One-week hand checks of the LP; demand base; leap-day slip | not re-run by the desk |
+
+## Waiting on the owner
+
+| # | Decision |
+|---|---|
+| Q1 | Score 2025 as a final year (NYISO becomes NOT-YET) |
+| Q2 | Adopt the five-metric rubric with the model's own CO2 first (L8) |
+| Q3 | Freeze the in-house build and retirement logic; borrow fleets from ReEDS or PyPSA-USA |
+| Q4 | Weekly capture of ERCOT wind/solar potential (kept online for 7 days only) |
+| Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
+| Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
+| Q7 | Fix the forecast-input bugs (L4 rows 1, 2, 4, 6, 7, 9). Existing stored forecasts are then superseded; delete nothing before a ruling (rule 31) |
