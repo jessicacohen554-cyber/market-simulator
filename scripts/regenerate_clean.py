@@ -69,25 +69,12 @@ DATATYPES: tuple[str, ...] = (
     "carb-cap-schedule",
     "chp-btm-share",
     "ramp-capability",
-    # UC-1 (2026-10-03): measured per-plant commitment physics for the MILP
-    # unit-commitment stage (unit_commitment_milp).
-    "uc-params",
-    # UC-DF-AUDIT (2026-10-16): every issued vintage of the ISO's own hourly
-    # short-term load forecast (SPP MTLF), the measured RUC load basis (r14).
-    # Before load-forecast-error: SPP's profile derives from it (UC-DA-BASIS).
-    "load-forecast-vintages",
-    # UC-1-FIX-7 (2026-10-15): the measured day-ahead load-forecast error
-    # profile (forecast-mode UC commitment demand).
-    "load-forecast-error",
     # UC-SPP-DATAFIX (owner rulings R22 / R23, 2026-10-18): the measured
     # replacements the SPP EIA-930 stale-snapshot repair serves in frozen hours
     # (data/stale_snapshot.py): SPP HOURLY_LOAD, both-sides seam legs, GenMix.
     "iso-area-load",
     "counterparty-interchange",
     "iso-genmix",
-    # UC-MISO-VLR (2026-10-15): VLR operating-guide unit groups by load pocket
-    # (MTEP15, PUCT 46416) for the UC stage's pocket commitment rows.
-    "vlr-pocket-groups",
     "nyiso-downstate-gas",
     "ercot-wtx-congestion",
     "nyiso-renewable-curtailment",

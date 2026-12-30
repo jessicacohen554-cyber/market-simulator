@@ -1,5 +1,8 @@
 # load-forecast-vintages — ISO short-term hourly load-forecast vintages (raw)
 
+> **No consumer since 2026-12-30.** The MILP stage that read this, its curate script, loader and schema were removed
+> (`docs/records/review-2026-12/LK-milp-removal.md`). The raw files stay until the owner rules on them.
+
 Every issued vintage of an ISO's own short-term hourly load forecast, kept by issue time. Intake lane UC-DF-AUDIT
 (owner ruling UC-DESK r14, 2026-10-16) for the reliability-commitment (RUC) load basis
 (`docs/records/governance/uc-milp-2026-10/DESIGN-ucmilp-ruc-stage-2026-10-16.md` §2.2) and the DF audit

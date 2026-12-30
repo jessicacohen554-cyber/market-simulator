@@ -120,7 +120,7 @@ class SolveEpoch:
             A config with no ``end_year`` is treated as reaching it (fail-safe:
             an unknown horizon is invalidated rather than silently served).
         requires: Applies only to a config whose boolean ``ScenarioConfig``
-            field of this name is truthy (e.g. ``"unit_commitment_milp"``), so a
+            field of this name is truthy (e.g. ``"unit_outage_netload_mask_repair"``), so a
             change to an input only an armed stage reads re-keys exactly the
             runs that arm it and never the keepers that do not.
     """
@@ -156,6 +156,9 @@ class SolveEpoch:
 #: 2026-10-03d: MISO's 2019-2022 NRC daily nuclear extract plus Duane Arnold /
 #: Palisades pass-through rows (backcast MISO; the CSV is in no key; the MISO
 #: NUCLEAR_MONTHLY_CF_BY_YEAR row is declared and moves MISO keys on its own).
+#: The three ``requires="unit_commitment_milp"`` entries below (2026-10-15a,
+#: 2026-10-15b, 2026-10-18a) belong to the MILP unit-commitment stage removed on
+#: 2026-12-30. The ids stay (rule 26: append-only) and can reach no live config.
 #: 2026-10-15a: the ``uc-params`` min-up / min-down durations are re-derived per
 #: UNIT (UC-DATA-UT, owner ruling r13; rule 23 defect fix). The clean partition
 #: is in no key, so the epoch re-keys every config that arms the UC stage (the

@@ -1,5 +1,8 @@
 # vlr-pocket-groups — raw home
 
+> **No consumer since 2026-12-30.** The MILP stage that read this, its curate script and its schema were removed
+> (`docs/records/review-2026-12/LK-milp-removal.md`). The raw files stay until the owner rules on them.
+
 Units named by an ISO's voltage-and-local-reliability (VLR) operating guides,
 per load pocket and per outage-study group. Curated by
 `scripts/data/curate_vlr_pocket_groups.py` into `data/clean/vlr-pocket-groups/<ISO>`
