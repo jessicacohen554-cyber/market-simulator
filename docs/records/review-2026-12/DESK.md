@@ -19,14 +19,14 @@ forecast skill before spending more.
 
 | Lane | Owner task | Report | Changes code? | Status |
 |---|---|---|---|---|
-| L1 cleanup map | 1 | `L1-cleanup.md` | no | launched |
+| L1 cleanup map | 1 | `L1-cleanup.md` | no | done, spot-checked |
 | L2 speed | 2 | `L2-speed.md` | no | launched |
 | L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | done, spot-checked |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | done, spot-checked |
 | L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
-| LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
+| LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | done, merged into the review branch |
 | L7 documentation | 7 | written last, after the cuts | docs only | waiting |
 
 ## Order
@@ -66,6 +66,11 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L4 | Transmission losses generated twice in PJM, CAISO, NYISO (0.3-1.3 %) | energy gap confirmed from the keepers; the cause was not separately checked |
 | L4 | Carbon prices escalate at a nominal 7 % in a constant-dollar model | confirmed in code |
 | L4 | One-week hand checks of the LP; demand base; leap-day slip | not re-run by the desk |
+| LK | MILP removed, no keeper changed | confirmed: diff read; fast tier re-run after the merge (11,647 passed, 0 failed); 70 of 70 keeper configs and 18 of 18 defaults give the same cache key once the checkout path is folded. The agent's 48-hour LP comparison (8 of 9 regions; PJM not run) was not repeated |
+| L1 | The README backcast command crashes: `coal_sync_ensemble_level` is registered but `solve_and_persist` does not accept it | confirmed; it is the only such flag. Not fixed yet |
+| L1 | `run_capacity_hindcast.py --help` crashes | confirmed. Not fixed yet |
+| L1 | 1.1 GB of `docs/` is MILP parquet | confirmed: 1,119 MB |
+| L1 | Trial cut of probes and records, 24-hour ERCOT match | not re-run by the desk |
 
 ## Waiting on the owner
 
@@ -78,3 +83,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
 | Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
 | Q7 | Fix the forecast-input bugs (L4 rows 1, 2, 4, 6, 7, 9). Existing stored forecasts are then superseded; delete nothing before a ruling (rule 31) |
+| Q8 | Create a GitHub tag on commit `bdd6f34e` (e.g. `archive-2026-12`) before anything is archived; agent sessions cannot push tags |
+| Q9 | Remove from the current tree: the MILP parquet (1.1 GB), 940 one-off probes, old session records. Kept in history under the tag |
+| Q10 | Which calibration-process rules to retire. Desk view: keep rules 20, 21 and 23, which guard against overfitting |
+| Q11 | Merge to `main` through a PR with the `intentional-shrink` label |
