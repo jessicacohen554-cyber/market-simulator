@@ -25,7 +25,7 @@ forecast skill before spending more.
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
-| L9 2026 data | 9 | `L9-data-2026.md` | no | launched |
+| L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
 | LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
 | L7 documentation | 7 | written last, after the cuts | docs only | waiting |
 
@@ -57,3 +57,15 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L6 | Fossil-only rate labelled as the Scope 2 location-based factor | confirmed: `src/market_sim/results/emissions.py:47` |
 | L6 | Wind/solar credits end after 2027 for every project; Virginia missing from RGGI | confirmed in code (`scenarios.py:5870`, `capacity_market.py:353`); the outside sources (KPMG, ICAP) say what the report says |
 | L6 | "Imports carry zero CO2" | **narrowed:** true for the main total and for regional isolation, but the exporter does write a separate `import_co2_mt_reported` line, mostly at a default factor |
+| L9 | 2025 scored on the final EIA-923: 51 pass, 3 fail, NYISO CALIBRATED to NOT-YET | confirmed: script re-run. Not adopted; rubric change needs an owner ruling (rule 37) |
+| L9 | SPP 2026 availability | open: the folder-listing call was denied by the permission check. Not retried; needs the owner |
+
+## Waiting on the owner
+
+| # | Decision |
+|---|---|
+| Q1 | Score 2025 as a final year (NYISO becomes NOT-YET) |
+| Q2 | Score the model's own CO2 and make it pass/fail again |
+| Q3 | Freeze the in-house build and retirement logic; borrow fleets from ReEDS or PyPSA-USA |
+| Q4 | Weekly capture of ERCOT wind/solar potential (kept online for 7 days only) |
+| Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
