@@ -21,7 +21,7 @@ forecast skill before spending more.
 | Lane | Owner task | Report | Changes code? | Status |
 |---|---|---|---|---|
 | L1 cleanup map | 1 | `L1-cleanup.md` | no | done, spot-checked |
-| L2 speed | 2 | `L2-speed.md` | no | launched |
+| L2 speed | 2 | `L2-speed.md` | no | done, spot-checked |
 | L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | done, spot-checked |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
@@ -72,6 +72,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L1 | `run_capacity_hindcast.py --help` crashes | confirmed. Not fixed yet |
 | L1 | 1.1 GB of `docs/` is MILP parquet | confirmed: 1,119 MB |
 | L1 | Trial cut of probes and records, 24-hour ERCOT match | not re-run by the desk |
+| L2 | Months in parallel plus one full-horizon finish reaches the same optimum in 36-53 % of P0 time (8 regions, 3 months) | code and run log read: the finish re-prices every dropped column, so it is exact by construction. Not re-run by the desk. The 2-3x full-year gain is inferred |
 
 ## Waiting on the owner
 
@@ -88,3 +89,4 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q9 | Remove from the current tree: the MILP parquet (1.1 GB), 940 one-off probes, old session records. Kept in history under the tag |
 | Q10 | Which calibration-process rules to retire. Desk view: keep rules 20, 21 and 23, which guard against overfitting |
 | Q11 | Merge to `main` through a PR |
+| Q12 | Allow warm starts again (turned off 2026-09-19), so the L2 full-year speed test can run |
