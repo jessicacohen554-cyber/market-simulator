@@ -1,0 +1,46 @@
+# Model review desk (opened 2026-12-30)
+
+One page. The orchestrator keeps it current; every lane writes one report beside it.
+
+**Goal (owner):** a fast system model with an accurate backcast, usable for how carbon emissions respond to
+market and policy changes. **Verdict so far:** salvage the engine, freeze calibration, cut hard, then test
+forecast skill before spending more.
+
+## Owner rulings
+
+| # | Date | Ruling |
+|---|---|---|
+| D1 | 2026-12-30 | **Do not merge or aggregate plant blocks.** It was tried and was not accurate enough. |
+| D2 | 2026-12-30 | **Parallel solving is approved** as the speed direction. |
+| D3 | 2026-12-30 | **Measured outage overlays in a backcast are accepted practice.** Not a deduction, caveat or criticism. |
+| D4 | 2026-12-30 | **Kill the MILP** (unit commitment and its RUC stage). Git history and the dated records keep the evidence. |
+
+## Lanes
+
+| Lane | Owner task | Report | Changes code? | Status |
+|---|---|---|---|---|
+| L1 cleanup map | 1 | `L1-cleanup.md` | no | launched |
+| L2 speed | 2 | `L2-speed.md` | no | launched |
+| L3 critical review | 3 | `L3-critical-review.md` | no | launched |
+| L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
+| L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | launched |
+| L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
+| L9 2026 data | 9 | `L9-data-2026.md` | no | launched |
+| LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
+| L7 documentation | 7 | written last, after the cuts | docs only | waiting |
+
+## Order
+
+1. Audit lanes in parallel. 2. Desk checks the findings and merges LK. 3. Owner go/no-go on the forecast-skill
+test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
+
+## Rules for every lane
+
+- Obey `CLAUDE.md` and the rulings above. Audit lanes write **only** their own report file (and a `data/<lane>/`
+  folder beside it for scripts or small tables). No commits, pushes, PRs, GitHub posts or new agents.
+- No full-year (8760 h) solve on this box (rule 32). Small test problems and the test suite are fine. Several lanes
+  share 4 cores and 15 GB: at most 2 processes and about 3 GB each; never load all of `data/raw`.
+- Report: **at most 150 lines**, result first, tables over prose, ranked by value. Cite `file:line` or a source URL
+  for every claim. Label each claim **measured** (you ran it), **read** (a repo record says so) or **inferred**.
+- Repo records, including this desk, were written by earlier AI sessions. Check them; do not trust them.
+- "Nothing found" and "could not determine" are valid results. Do not pad and do not soften.
