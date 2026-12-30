@@ -704,11 +704,9 @@ class TestDemandGrowth(unittest.TestCase):
         self.assertAlmostEqual(runner._get_growth_rate(config, 2028), 0.07)
         self.assertAlmostEqual(runner._get_growth_rate(config, 2040), 0.07)
 
-    def test_scale_demand_compounds_from_weather_year(self):
-        # base_demand is the *weather year's* actual load (2024 default),
-        # so the first simulated year already carries two years of growth.
-        # Compounding from START_YEAR instead silently presented 2024
-        # actuals as 2026 demand (peer review C1).
+    def test_scale_demand_compounds_from_measured_base_year(self):
+        # The base carries measured 2025 energy, so the first simulated year
+        # (2026) carries one year of growth.
         from market_sim.config.constants import DEMAND_GROWTH_RATES
 
         config = ScenarioConfig(iso="ERCOT", demand_growth_path="mid")
@@ -717,22 +715,33 @@ class TestDemandGrowth(unittest.TestCase):
         near = 1.0 + DEMAND_GROWTH_RATES["ERCOT"]["mid"]["near"]
         long = 1.0 + DEMAND_GROWTH_RATES["ERCOT"]["mid"]["long"]
         base = np.full((1, 8), 100.0)
-        # 2026: two near-rate years of growth (2024, 2025).
         np.testing.assert_allclose(
-            runner._scale_demand(base, config, 2026), base * near**2
+            runner._scale_demand(base, config, 2026), base * near
         )
-        # 2028: four years of the near rate (2024-2027).
+        # 2028: three years of the near rate (2025-2027).
         np.testing.assert_allclose(
-            runner._scale_demand(base, config, 2028), base * near**4
+            runner._scale_demand(base, config, 2028), base * near**3
         )
-        # 2032: seven near years (2024-2030) then one long year (2031).
-        expected = base * near**7 * long**1
+        # 2032: six near years (2025-2030) then one long year (2031).
+        expected = base * near**6 * long**1
         np.testing.assert_allclose(runner._scale_demand(base, config, 2032), expected)
+
+    def test_forecast_base_takes_measured_energy_and_keeps_the_shape(self):
+        shape = np.array([[1.0, 3.0], [2.0, 2.0]])
+        loads = {2024: shape * 10.0, 2025: np.full((2, 2), 22.0)}
+        config = ScenarioConfig(iso="ERCOT", weather_year=2024)
+        out = runner._rebase_demand_to_measured(loads[2024], config, loads.__getitem__)
+        self.assertAlmostEqual(out.sum(), loads[2025].sum())
+        np.testing.assert_allclose(out / out.sum(), shape / shape.sum())
+        # A backcast or hindcast keeps its own year's load, and loads nothing.
+        for kwargs in ({"mode": "backcast"}, {"hindcast": True}):
+            own = ScenarioConfig(iso="ERCOT", weather_year=2024, **kwargs)
+            self.assertIs(runner._rebase_demand_to_measured(shape, own, None), shape)
 
     def test_scale_demand_backcast_year_is_unscaled(self):
         # A backcast solves the weather year itself: factor exactly 1.
         config = ScenarioConfig(
-            iso="ERCOT", weather_year=2023, demand_growth_path="mid"
+            iso="ERCOT", mode="backcast", weather_year=2023, demand_growth_path="mid"
         )
         base = np.full((1, 8), 100.0)
         np.testing.assert_allclose(runner._scale_demand(base, config, 2023), base)

@@ -296,9 +296,19 @@ class SolveEpochScopeTest(unittest.TestCase):
     def tearDown(self):
         S.SOLVE_EPOCHS = self.saved
 
-    def test_the_default_config_carries_no_epoch(self):
-        """Every declared epoch is scoped; none reaches the pinned default key."""
-        self.assertEqual(S.applicable_epochs(ScenarioConfig()), [])
+    def test_the_forecast_input_epochs_spare_backcasts_and_past_hindcasts(self):
+        """2026-12-30a/b (review L4): plain forecasts only, plus 2026+ hindcasts."""
+        both = ["2026-12-30a", "2026-12-30b"]
+        self.assertEqual(S.applicable_epochs(ScenarioConfig()), both)
+        hindcast = SimpleNamespace(mode="forecast", hindcast=True, end_year=2025)
+        self.assertEqual(S.applicable_epochs(hindcast), [])
+        crossover = SimpleNamespace(mode="forecast", hindcast=True, end_year=2027)
+        self.assertEqual(S.applicable_epochs(crossover), both[1:])
+        for iso in ("ERCOT", "PJM"):
+            ids = S.applicable_epochs(ScenarioConfig(iso=iso, mode="backcast"))
+            self.assertFalse(set(both) & set(ids))
+
+    def test_epoch_ids_are_unique(self):
         ids = [e.id for e in self.saved]
         self.assertEqual(len(ids), len(set(ids)))
 
@@ -314,8 +324,9 @@ class SolveEpochScopeTest(unittest.TestCase):
                 "2026-10-02c",
                 S.applicable_epochs(ScenarioConfig(iso=iso, mode="backcast")),
             )
-        self.assertEqual(
-            S.applicable_epochs(ScenarioConfig(iso="SOCO", mode="forecast")), []
+        self.assertNotIn(
+            "2026-10-02c",
+            S.applicable_epochs(ScenarioConfig(iso="SOCO", mode="forecast")),
         )
 
     def test_the_live_roster_epoch_reaches_only_isos_with_dead_cohorts(self):
@@ -330,8 +341,9 @@ class SolveEpochScopeTest(unittest.TestCase):
                 "2026-10-02d",
                 S.applicable_epochs(ScenarioConfig(iso=iso, mode="backcast")),
             )
-        self.assertEqual(
-            S.applicable_epochs(ScenarioConfig(iso="NWPP", mode="forecast")), []
+        self.assertNotIn(
+            "2026-10-02d",
+            S.applicable_epochs(ScenarioConfig(iso="NWPP", mode="forecast")),
         )
 
     def test_an_unscoped_epoch_reaches_every_config(self):

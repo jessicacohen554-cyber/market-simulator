@@ -123,6 +123,9 @@ class SolveEpoch:
             field of this name is truthy (e.g. ``"unit_commitment_milp"``), so a
             change to an input only an armed stage reads re-keys exactly the
             runs that arm it and never the keepers that do not.
+        excludes: The converse: skips a config whose boolean field of this name
+            is truthy (e.g. ``"hindcast"``, which shares ``mode="forecast"``
+            with a plain forecast but not its inputs).
     """
 
     id: str
@@ -131,6 +134,7 @@ class SolveEpoch:
     isos: tuple[str, ...] = ()
     reaches_year: int | None = None
     requires: str | None = None
+    excludes: str | None = None
 
 
 #: APPEND-ONLY (rule 26 [R-DELETE]): an epoch id is never edited or removed once
@@ -300,6 +304,26 @@ SOLVE_EPOCHS: tuple[SolveEpoch, ...] = (
         modes=("backcast",),
         isos=("SPP",),
         requires="unit_outage_netload_mask_repair",
+    ),
+    SolveEpoch(
+        id="2026-12-30a",
+        cause=(
+            "plain-forecast starting point: wind/solar base from the measured "
+            "end-2025 EIA-860 fleet, no base-year commissioning ramp, demand "
+            "compounded from measured 2025 energy (review-2026-12 L4 bugs 1, 2, "
+            "4, 9)"
+        ),
+        modes=("forecast",),
+        excludes="hindcast",
+    ),
+    SolveEpoch(
+        id="2026-12-30b",
+        cause=(
+            "forward carbon and coal prices in constant 2026$, PJM RGGI priced "
+            "after 2025 with Virginia from 2027 (review-2026-12 L4 bugs 6, 7)"
+        ),
+        modes=("forecast",),
+        reaches_year=2026,
     ),
 )
 
@@ -531,6 +555,8 @@ def applicable_epochs(config) -> list[str]:
         if epoch.isos and getattr(config, "iso", None) not in epoch.isos:
             continue
         if epoch.requires is not None and not getattr(config, epoch.requires, False):
+            continue
+        if epoch.excludes is not None and getattr(config, epoch.excludes, False):
             continue
         end_year = getattr(config, "end_year", None)
         if (

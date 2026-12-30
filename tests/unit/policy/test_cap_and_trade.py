@@ -13,7 +13,7 @@ from market_sim.policy.cap_and_trade import (
     projected_price,
     resolve_carbon_program,
 )
-from market_sim.config.constants import CAP_AND_TRADE_PROGRAMS
+from market_sim.config.constants import CAP_AND_TRADE_PROGRAMS, INFLATION_RATE
 
 
 class TestResolverInvariant:
@@ -157,8 +157,12 @@ class TestAdderSource:
     def test_projected_escalates_from_last_measured(self):
         prog = CAP_AND_TRADE_PROGRAMS["CAISO"]
         anchor = measured_price("CAISO", 2025)
+        # Nominal escalation, stated in the model's constant 2026 dollars.
+        assert projected_price(prog, "CAISO", 2026) == pytest.approx(
+            anchor * (1 + prog.escalation_rate)
+        )
         assert projected_price(prog, "CAISO", 2027) == pytest.approx(
-            anchor * (1 + prog.escalation_rate) ** 2
+            anchor * (1 + prog.escalation_rate) ** 2 / (1 + INFLATION_RATE)
         )
 
     def test_explicit_rff_path_no_longer_suppresses_the_program_adder(self):
@@ -256,13 +260,31 @@ class TestPjmGatedAllowance:
             assert round(mean_short_ton * 1.10231, 2) == pytest.approx(value)
         assert set(PJM_RGGI_ALLOWANCE_PRICE_PER_TONNE) == set(range(2019, 2026))
 
-    def test_gate_is_backcast_only(self):
-        # Forecast years stay on projected_price, which has no PJM anchor
-        # (mode B — measured backcast overlay; promotion unifies this later).
-        res = resolve_carbon_program(
-            ScenarioConfig(iso="PJM", pjm_rggi_allowance_pricing=True), 2030
-        )
-        assert res.price_adder == 0.0
+    def test_forecast_price_does_not_read_the_gate(self):
+        # After the measured window PJM pays the projected RGGI price, the same
+        # as NEISO's (same auctions, same metric basis), gate on or off.
+        for gate in (True, False):
+            res = resolve_carbon_program(
+                ScenarioConfig(iso="PJM", pjm_rggi_allowance_pricing=gate), 2030
+            )
+            assert res.price_adder == pytest.approx(
+                projected_price(CAP_AND_TRADE_PROGRAMS["NEISO"], "NEISO", 2030)
+            )
+        # A hindcast of a measured year stays under the gate.
+        hindcast = ScenarioConfig(iso="PJM", mode="forecast", hindcast=True)
+        assert resolve_carbon_program(hindcast, 2024).price_adder == 0.0
+
+    def test_virginia_rejoins_from_2027(self):
+        from market_sim.policy.cap_and_trade import _membership, rggi_member_states
+
+        assert "VA" not in rggi_member_states(2024)
+        assert "VA" not in rggi_member_states(2026)
+        assert "VA" in rggi_member_states(2027)
+        zones = ["PJM_Dominion", "PJM_ComEd"]
+        program = CAP_AND_TRADE_PROGRAMS["PJM"]
+        assert _membership(program, zones, 2026)[0] == 0.0
+        share = _membership(program, zones, 2027)
+        assert share[0] > 0.9 and share[1] == 0.0
 
     def test_gate_is_pjm_scoped_other_isos_unchanged(self):
         # The field is inert for a whole-ISO program: NYISO's measured path
@@ -643,9 +665,9 @@ class TestNamedCarbonProgramPricePath:
         mid = named_program_price(program, "NYISO", 2030, "mid")
         assert low == mid
 
-    def test_pjm_no_measured_anchor_returns_zero(self):
+    def test_no_measured_anchor_returns_zero(self):
         program = CAP_AND_TRADE_PROGRAMS["PJM"]
-        assert named_program_price(program, "PJM", 2030, "high") == 0.0
+        assert named_program_price(program, "ERCOT", 2030, "high") == 0.0
 
 
 class TestCarbonMcColumn:
@@ -699,18 +721,39 @@ class TestCarbonMcColumn:
         out = carbon_mc_column(cfg, "PJM", 2030, price, object(), zones)
         assert out is price
 
-    def test_pjm_forecast_adder_is_zero_today_so_scalar_path(self):
-        # G-C3 is INERT at HEAD: projected_price has no PJM anchor, so the
-        # resolved forecast scalar is 0.0 and the column is never built.
+    @pytest.mark.parametrize(
+        "kwargs", [{}, {"carbon_price_path": "mid"}, {"carbon_price_delta": 25.0}]
+    )
+    def test_pjm_forecast_charges_members_the_floor_and_others_the_path(self, kwargs):
+        # A federal price reaches every plant; RGGI only the member states.
         from market_sim.config.iso_configs import get_iso_config
         from market_sim.policy.cap_and_trade import carbon_mc_column
-        from market_sim.policy.carbon import resolve_carbon_price
+        from market_sim.policy.carbon import (
+            footprint_wide_carbon_price,
+            resolve_carbon_price,
+            rff_path_price,
+        )
 
-        cfg = ScenarioConfig(iso="PJM", mode="forecast")
+        cfg = ScenarioConfig(iso="PJM", mode="forecast", **kwargs)
         price = resolve_carbon_price(cfg, 2030)
-        assert price == 0.0
+        zones = list(get_iso_config("PJM").zone_names)
+        fleet = self._fleet([0, 0], [1, 2])
+        out = carbon_mc_column(
+            cfg, "PJM", 2030, price, fleet, zones, plant_state={1: "MD", 2: "OH"}
+        )
+        federal = rff_path_price(cfg.carbon_price_path, 2030) + cfg.carbon_price_delta
+        assert out[0] == pytest.approx(price)
+        assert out[1] == pytest.approx(federal)
+        # Entry and retrofit screens see only what every candidate would pay.
+        assert footprint_wide_carbon_price(cfg, 2030) == pytest.approx(federal)
+
+    def test_pjm_forecast_override_replaces_the_program_for_every_plant(self):
+        from market_sim.config.iso_configs import get_iso_config
+        from market_sim.policy.cap_and_trade import carbon_mc_column
+
+        cfg = ScenarioConfig(iso="PJM", mode="forecast", carbon_price=100.0)
         zones = get_iso_config("PJM").zone_names
-        assert carbon_mc_column(cfg, "PJM", 2030, price, object(), zones) is price
+        assert carbon_mc_column(cfg, "PJM", 2030, 100.0, object(), zones) == 100.0
 
     def test_pjm_partial_footprint_builds_the_membership_column(self):
         # The one live path: PJM's gated RGGI adder (backcast) with a synthetic
@@ -847,8 +890,8 @@ class TestFederalCarbonFloor:
     """
 
     HORIZON = list(range(2026, 2051))
-    PROGRAM_ISOS = ("CAISO", "NYISO", "NEISO")
-    PATH_ONLY_ISOS = ("ERCOT", "PJM", "MISO")
+    PROGRAM_ISOS = ("CAISO", "NYISO", "NEISO", "PJM")
+    PATH_ONLY_ISOS = ("ERCOT", "MISO")
 
     @staticmethod
     def _resolved(iso: str, bundle: str, year: int) -> float:
@@ -898,8 +941,7 @@ class TestFederalCarbonFloor:
 
     @pytest.mark.parametrize("iso", PATH_ONLY_ISOS)
     def test_path_only_iso_gets_a_strict_increase_from_2027(self, iso):
-        # Where no program applies (ERCOT/MISO have none; PJM has one with no
-        # price series) the path applies alone and "tight" IS a carbon-price
+        # Where no program applies (ERCOT/MISO) the path applies alone and "tight" IS a carbon-price
         # increase. 2026 is excluded because the RFF mid knot at 2026 is $0 —
         # both bundles are 0.00 there, which is the path's own shape, not the
         # floor's doing.
@@ -913,10 +955,8 @@ class TestFederalCarbonFloor:
     @pytest.mark.parametrize("iso", PROGRAM_ISOS)
     def test_high_path_crosses_the_program_and_the_floor_takes_it(self, iso):
         # The floor is a max, not a "program always wins": where the federal
-        # path DOES exceed the program trajectory the path binds. RFF high
-        # crosses on the two RGGI ISOs mid-horizon and never on CAISO
-        # (FINDING-scn-ws1a-2026-09-05.md §0.1), so this asserts the identity
-        # rather than a hard-coded crossing window.
+        # path DOES exceed the program trajectory the path binds, so this
+        # asserts the identity rather than a hard-coded crossing window.
         from market_sim.policy.carbon import (
             resolved_base_trajectory_price,
             rff_path_price,
@@ -934,10 +974,7 @@ class TestFederalCarbonFloor:
                 max(path, prog)
             )
             crossings += path > prog
-        if iso in ("NYISO", "NEISO"):
-            assert crossings > 0, "RFF high is documented to cross on the RGGI ISOs"
-        else:
-            assert crossings == 0, "RFF high never crosses CARB's trajectory"
+        assert crossings > 0, "RFF high crosses every program trajectory"
 
     def test_rollback_is_unchanged_by_the_floor(self):
         # rollback = zero path + state_carbon_pricing=False. Both operands of
@@ -954,7 +991,7 @@ class TestFederalCarbonFloor:
         # way, and a non-zero path cannot reach into a backcast year.
         from market_sim.policy.carbon import resolve_carbon_price
 
-        for iso in self.PROGRAM_ISOS:
+        for iso in ("CAISO", "NYISO", "NEISO"):
             for year in (2023, 2024, 2025):
                 measured = measured_price(iso, year)
                 assert resolve_carbon_price(
@@ -992,17 +1029,3 @@ class TestFederalCarbonFloor:
             assert resolve_carbon_price(armed, year) == pytest.approx(
                 resolve_carbon_price(base, year) + 25.0
             )
-
-    def test_pjm_partial_footprint_seam_is_inert_so_d1c_stays_open(self):
-        # Card D-1(c) — how a federal floor composes with PJM's PARTIAL RGGI
-        # footprint — is open and is NOT answered by this repair. The only
-        # per-generator membership seam (carbon_mc_column) reads the program
-        # adder, and PJM's forecast adder is 0.0 (no PJM series in
-        # STATE_CARBON_PRICE_BY_ISO), before and after. So the seam returns the
-        # scalar, the IDENTICAL object, exactly as it did pre-floor.
-        from market_sim.policy.cap_and_trade import carbon_mc_column
-
-        cfg = ScenarioConfig(iso="PJM", mode="forecast", carbon_price_path="mid")
-        assert resolve_carbon_program(cfg, 2030).price_adder == 0.0
-        price = 15.0
-        assert carbon_mc_column(cfg, "PJM", 2030, price, object(), ["A", "B"]) is price

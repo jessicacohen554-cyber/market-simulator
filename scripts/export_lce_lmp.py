@@ -198,7 +198,7 @@ def load_zonal_demand(config: ScenarioConfig, iso: str, year: int) -> np.ndarray
     """
     # Deferred import: pulling the runner loads the full model stack, which
     # is only needed for its demand-scaling helper.
-    from market_sim.runner import _scale_demand
+    from market_sim.runner import _rebase_demand_to_measured, _scale_demand
 
     iso_config = get_iso_config(iso)
     # Priced import/export node (CAISO's WECC node is baked into its
@@ -211,12 +211,17 @@ def load_zonal_demand(config: ScenarioConfig, iso: str, year: int) -> np.ndarray
     if import_generators:
         iso_config = extend_with_import_node(iso_config)
 
-    demand = load_demand(
-        iso,
-        config.weather_year,
-        iso_config,
-        td_loss_factor=config.td_loss_factor,
-        include_interchange=not import_generators,
+    def _load_year_demand(load_year: int):
+        return load_demand(
+            iso,
+            load_year,
+            iso_config,
+            td_loss_factor=config.td_loss_factor,
+            include_interchange=not import_generators,
+        )
+
+    demand = _rebase_demand_to_measured(
+        _load_year_demand(config.weather_year), config, _load_year_demand
     )
     if config.hours < demand.shape[1]:
         demand = demand[:, : config.hours]

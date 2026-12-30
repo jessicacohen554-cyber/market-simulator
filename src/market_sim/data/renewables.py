@@ -1330,7 +1330,9 @@ def _optional_numeric(df: pd.DataFrame, column: str) -> np.ndarray:
     return np.full(len(df), np.nan)
 
 
-def _renewable_zone_lookup(iso: str, data_dir: Path) -> dict[int, str]:
+def _renewable_zone_lookup(
+    iso: str, data_dir: Path, *, vintage_coords: bool = False
+) -> dict[int, str]:
     """Return the ``{oris: zone}`` lookup that admits EIA-860 wind/solar plants.
 
     The eGRID-2023 lookup (:func:`market_sim.data.zone_assignment.
@@ -1346,6 +1348,10 @@ def _renewable_zone_lookup(iso: str, data_dir: Path) -> dict[int, str]:
     build that post-dates eGRID 2023 (W0 renewable-membership census: 3.9 GW
     in 2024, 7.4 GW in 2025 dropped). Off, the lookup is unchanged.
 
+    ``vintage_coords=True`` applies the same fallback for one call without the
+    process-wide switch: the forecast base fleet uses it, because a plant that
+    cannot be zoned would otherwise be missing from every forecast year.
+
     Returns an empty dict when the ISO has no geographic zone rules.
     """
     from market_sim.data.zone_assignment import (
@@ -1358,7 +1364,7 @@ def _renewable_zone_lookup(iso: str, data_dir: Path) -> dict[int, str]:
         zone_lookup = build_zone_lookup(iso)
     except Exception:
         return {}
-    if zone_lookup and fleet_zone_vintage_coords_active():
+    if zone_lookup and (vintage_coords or fleet_zone_vintage_coords_active()):
         for oris, zone in vintage_coords_zone_lookup(iso, data_dir).items():
             zone_lookup.setdefault(oris, zone)
     return zone_lookup
@@ -1370,6 +1376,8 @@ def _eia860_monthly_capacity(
     zone_names: list[str],
     cal_year: int | None,
     data_dir: Path | None = None,
+    *,
+    vintage_coords: bool = False,
 ) -> np.ndarray | None:
     """Return an ``(n_zones, 12)`` array of operable capacity (MW) by month.
 
@@ -1413,7 +1421,7 @@ def _eia860_monthly_capacity(
     if not path.exists():
         return None
 
-    zone_lookup = _renewable_zone_lookup(iso, data_dir)
+    zone_lookup = _renewable_zone_lookup(iso, data_dir, vintage_coords=vintage_coords)
     if not zone_lookup:
         return None
 
@@ -3080,6 +3088,36 @@ def load_renewable_profiles(
                 monthly = registered
         return monthly
 
+    def _forecast_base_monthly(fuel: str) -> np.ndarray | None:
+        """Return the measured fleet a plain forecast starts from, by zone-month.
+
+        The year-end fleet of the active EIA-860 snapshot (end-2025 for the
+        canonical one), read the same way a backcast reads its own year. It
+        replaces the hand-entered ``RENEWABLE_INSTALLED_MW`` starting point,
+        which had gone stale (MISO solar 7,000 MW against 20,802 MW measured;
+        docs/records/review-2026-12/L4-bugs-lp-health.md), rule 14
+        [R-ACCURATE]. Everything after the snapshot year is the evolution
+        steps' to add.
+
+        NYISO solar is read from NYISO's own market-generator registry: the
+        served load is EIA-930 NYIS demand, already net of the ~2 GW of
+        distribution-connected solar that EIA-860 also lists, so the EIA-860
+        total would count that output twice. ``RENEWABLE_AVG_CF["NYISO"]
+        ["solar"]`` is measured on the same registry.
+        """
+        from market_sim.data.fleet import operable_vintage_year
+
+        base_year = operable_vintage_year()
+        if fuel == "solar" and iso == "NYISO":
+            registered = load_market_solar_monthly(
+                iso, base_year, zone_names, cod_basis=True
+            )
+            if registered is not None:
+                return registered
+        return _eia860_monthly_capacity(
+            iso, fuel, zone_names, base_year, vintage_coords=True
+        )
+
     # A capacity hindcast (W2-P5) is ``mode="forecast"`` + ``hindcast=True``, so
     # it does NOT take the backcast branch below — yet it initialises from a
     # vintage EIA-860 snapshot and evolves forward from it exactly as a backcast
@@ -3094,9 +3132,9 @@ def load_renewable_profiles(
     # once here; the pools are seeded from THAT year's measured EIA-860 fleet
     # instead (rule 13 [R-MEASURED]: the vintage sheet is exactly what a run at
     # that cutoff may know, and it regenerates for any vintage; rule 14
-    # [R-ACCURATE]: measured beats the constant). ``None`` for a plain forecast
-    # and for a hindcast carrying no vintage — both keep the constant, so the
-    # production forecast path is untouched. See
+    # [R-ACCURATE]: measured beats the constant). ``None`` for a plain forecast,
+    # which seeds from ``_forecast_base_monthly``, and for a hindcast carrying no
+    # vintage, which keeps the constant. See
     # docs/records/forecast/ffr-3v-fix-2026-08-08.md.
     hindcast_vintage: int | None = None
     if (
@@ -3113,9 +3151,8 @@ def load_renewable_profiles(
             # A calibration backcast (config.mode == "backcast", set
             # explicitly — never inferred from gas_price_override) is
             # pinned to a historical year, so the installed capacity is
-            # that year's EIA-860 year-end total rather than
-            # RENEWABLE_INSTALLED_MW — the current-fleet base used as the
-            # starting point for forward projections.
+            # that year's EIA-860 year-end total; a plain forecast starts
+            # from the latest measured fleet (``_forecast_base_monthly``).
             is_backcast = config.mode == "backcast"
             # The hindcast seed is read at the VINTAGE year, not at the weather
             # year: ``year`` here is the fixed weather year (2024 by default for
@@ -3132,13 +3169,19 @@ def load_renewable_profiles(
                 if (hindcast_vintage is not None and not is_backcast)
                 else None
             )
-            hindcast_seeded = False
+            base_monthly = (
+                None
+                if is_backcast or getattr(config, "hindcast", False)
+                else _forecast_base_monthly(fuel)
+            )
             if is_backcast:
                 installed_mw = float(monthly[:, -1].sum())
             elif seed_monthly is not None:
                 monthly = seed_monthly
                 installed_mw = float(seed_monthly[:, -1].sum())
-                hindcast_seeded = True
+            elif base_monthly is not None:
+                monthly = base_monthly
+                installed_mw = float(base_monthly[:, -1].sum())
             else:
                 if hindcast_vintage is not None:
                     # The weather-year read resolved but the vintage-year read
@@ -3237,14 +3280,13 @@ def load_renewable_profiles(
                 vintage_ramp = True
             else:
                 cf_profile = _eia930_cf(fuel)
-                # The intra-year commissioning ramp is OFF for a hindcast seed:
-                # ``monthly`` is now the VINTAGE year's array, and every plant
-                # in it was already online before the run's first solve year
-                # (vintage + 1), so ramping the base pool down through the
-                # vintage year's own COD months would de-rate a fleet that is
-                # fully in service for the whole horizon. The year-end split is
-                # the base fleet; nothing commissions inside it.
-                vintage_ramp = config.vintage_capacity_ramp and not hindcast_seeded
+                # The intra-year commissioning ramp describes ONE historical
+                # year's build-out, so only a backcast of that year takes it. A
+                # forecast or hindcast base fleet was fully online before the
+                # first solved year; ramping it would repeat the base year's
+                # spring shortfall in every solved year (−4 to −14 % of annual
+                # solar energy, review-2026-12 L4 bug 1).
+                vintage_ramp = config.vintage_capacity_ramp and is_backcast
                 if (
                     not is_backcast
                     and iso == "ERCOT"

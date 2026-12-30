@@ -70,12 +70,12 @@ class TestFiresOnTheD23Configuration:
         # The years: every one of the 25 horizon years, rendered as a run.
         assert f"{len(HORIZON)} of {len(HORIZON)} horizon year(s)" in msg
         assert f"{START_YEAR}-{END_YEAR}" in msg
-        # Both values at the widest gap. D23 §2: the base runs $26.05/t in
-        # 2026 to $132.16/t in 2050, so the widest gap is 2050 at -$107.16.
+        # Both values at the widest gap: the base runs $26.05/t in 2026 to
+        # $78.39/t in 2050 (constant 2026 dollars), so the gap peaks in 2050.
         assert "Widest gap in 2050" in msg
-        assert "$132.16/tCO2" in msg
+        assert "$78.39/tCO2" in msg
         assert "$25.00/tCO2" in msg
-        assert "$107.16/tCO2 CUT" in msg
+        assert "$53.39/tCO2 CUT" in msg
 
     def test_message_carries_the_remedy_sentence_verbatim(self):
         msg = carbon_price_below_base_warning(ScenarioConfig(**self.D23_KWARGS))
@@ -98,13 +98,13 @@ class TestFiresOnTheD23Configuration:
         """ "in ANY horizon year" — a crossing override still warns, and the
         year rendering collapses the contiguous run it actually hit."""
         config, caught = _build(iso="NEISO", carbon_price=50.0, hours=24)
-        # $50/t is above the RGGI base through 2035 and below it from 2036 on.
-        assert resolved_base_trajectory_price(config, 2035) < 50.0
-        assert resolved_base_trajectory_price(config, 2036) > 50.0
+        # $50/t is above the RGGI base through 2040 and below it from 2041 on.
+        assert resolved_base_trajectory_price(config, 2040) < 50.0
+        assert resolved_base_trajectory_price(config, 2041) > 50.0
         hits = _below_base_warnings(caught)
         assert len(hits) == 1
         msg = str(hits[0].message)
-        assert "15 of 25 horizon year(s): 2036-2050" in msg
+        assert "10 of 25 horizon year(s): 2041-2050" in msg
         assert CARBON_PRICE_BELOW_BASE_REMEDY in msg
 
     def test_the_remedy_actually_silences_it(self):
@@ -120,7 +120,7 @@ class TestFiresOnTheD23Configuration:
 
 class TestSilentCases:
     def test_silent_when_carbon_price_exceeds_the_base_everywhere(self):
-        """$200/t clears NEISO's $132.16/t 2050 peak in every year."""
+        """$200/t clears NEISO's $78.39/t 2050 peak in every year."""
         config, caught = _build(iso="NEISO", carbon_price=200.0, hours=24)
         assert max(resolved_base_trajectory_price(config, y) for y in HORIZON) < 200.0
         assert _below_base_warnings(caught) == []

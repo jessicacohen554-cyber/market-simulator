@@ -100,6 +100,25 @@ def resolve_carbon_price(config: ScenarioConfig, year: int) -> float:
     return _base_carbon_price(config, year) + delta
 
 
+def footprint_wide_carbon_price(config: ScenarioConfig, year: int) -> float:
+    """Return the carbon price every plant in the ISO's footprint pays ($/tCO2).
+
+    :func:`resolve_carbon_price` for an ISO whose program covers all of it, or
+    that has none. PJM's RGGI covers only some states, so there this is the
+    federal part alone: the ``carbon_price`` override, or the named path, plus
+    ``carbon_price_delta``. The capacity screens use it because a candidate
+    plant is not tied to a member state; dispatch charges each plant exactly
+    through :func:`~market_sim.policy.cap_and_trade.carbon_mc_column`.
+    """
+    from market_sim.config.constants import CAP_AND_TRADE_PROGRAMS
+
+    program = CAP_AND_TRADE_PROGRAMS.get(config.iso)
+    if program is None or program.zone_share is None or config.carbon_price != 0:
+        return resolve_carbon_price(config, year)
+    delta = float(getattr(config, "carbon_price_delta", 0.0) or 0.0)
+    return rff_path_price(config.carbon_price_path, year) + delta
+
+
 def _base_carbon_price(config: ScenarioConfig, year: int) -> float:
     """The precedence chain of :func:`resolve_carbon_price`, without the
     additive ``carbon_price_delta`` stage (see its docstring for the order)."""

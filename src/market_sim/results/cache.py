@@ -76,6 +76,16 @@ human-read:
 
 Cache-epoch ledger (same-key invalidations)
 -------------------------------------------
+**Epoch 2026-12-30a / 2026-12-30b — the forecast starting point and the forward
+price basis (review-2026-12 L4). KEY ADVANCE, forecast only; every backcast key is
+unmoved.** (a) A plain forecast now seeds wind and solar from the measured end-2025
+EIA-860 fleet instead of ``RENEWABLE_INSTALLED_MW``, takes no base-year
+commissioning ramp, and compounds demand from measured 2025 energy; hindcasts are
+excluded because none of the three reaches them. (b) Forward carbon and coal prices
+are stated in constant 2026$ and PJM carries the RGGI price after 2025 (Virginia
+from 2027), which also reaches a crossover hindcast's 2026+ years. Every
+plain-forecast bundle solved before this entry is superseded.
+
 **Epoch 2026-10-20a — SPP's outage net-load mask on the stale-snapshot repair
 (lane UC-SPP-BENCH, owner ruling R27). KEY-MOVING for every SPP backcast that
 arms ``unit_outage_netload_mask_repair`` (the SPP keeper does), through

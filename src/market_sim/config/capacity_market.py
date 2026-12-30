@@ -251,9 +251,10 @@ CAP_AND_TRADE_PROGRAMS: dict[str, CapAndTradeProgram] = {
     # PJM: partial RGGI membership via fractional per-zone share
     # (PJM_RGGI_ZONE_SHARE). member_states is the historical union (VA
     # included even though it exited 1 Jan 2024) — actual year membership
-    # comes from RGGI_MEMBER_STATES_BY_YEAR. Still inert by default: no
-    # measured price series (price_key=None) keeps the adder at $0, and the
-    # mass-cap row is opt-in (mass_cap_enabled, default off).
+    # comes from RGGI_MEMBER_STATES_BY_YEAR. price_key=None keeps the BACKCAST
+    # adder at $0 unless pjm_rggi_allowance_pricing is on; forecast years after
+    # the measured auctions carry the projected price. The mass-cap row is
+    # opt-in (mass_cap_enabled, default off).
     "PJM": CapAndTradeProgram(
         name="RGGI",
         member_states=("MD", "DE", "NJ", "VA"),
@@ -359,6 +360,14 @@ RGGI_MEMBER_STATES_BY_YEAR: dict[int, frozenset[str]] = {
     2024: frozenset({"NY", "CT", "MA", "ME", "NH", "RI", "VT", "MD", "DE", "NJ"}),
     2025: frozenset({"NY", "CT", "MA", "ME", "NH", "RI", "VT", "MD", "DE", "NJ"}),
 }
+
+# First full calendar year of Virginia's renewed RGGI participation. Virginia
+# resumed on 2026-07-01 (HB 29; Virginia DEQ "CO2 Allowance Trading",
+# deq.virginia.gov/air-energy/greenhouse-gases/carbon-trading; ICAP "Virginia
+# rejoins RGGI"). The annual model cannot represent the half-year, so 2026 keeps
+# the 2025 member set and 2027 onward includes Virginia. Kept apart from
+# RGGI_MEMBER_STATES_BY_YEAR because no year this touches is a backcast year.
+RGGI_VIRGINIA_REENTRY_YEAR: int = 2027
 
 # RGGI CO2 allowance budgets (short tons/yr), regional ("RGGI") and per
 # member-state (postal code). Per-state values are each state's "CO2 Allowance

@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from market_sim.config.constants import (
+    COAL_PRICE_ESCALATION,
     BIOMASS_PRICE_PER_MMBTU,
     CAISO_CITYGATE_TRANSPORT_ADDER,
     COAL_PRICE_BASE,
@@ -415,11 +416,14 @@ def test_coal_supply_pricing_forward_year_uses_trajectory():
 
 
 def test_lignite_flat_then_escalates():
-    """Lignite is $1.45 flat 2023-2025, then escalates at inflation."""
+    """Lignite is $1.45 flat 2023-2025, then grows at the cited real rate."""
     assert COAL_PRICE_LIGNITE_BY_YEAR[2023] == 1.45
     assert COAL_PRICE_LIGNITE_BY_YEAR[2025] == 1.45
     assert COAL_PRICE_LIGNITE_BY_YEAR[2026] > 1.45
-    assert COAL_PRICE_LIGNITE_BY_YEAR[2050] > COAL_PRICE_LIGNITE_BY_YEAR[2030]
+    # Constant 2026 dollars: 1 %/yr real, not general inflation.
+    assert COAL_PRICE_LIGNITE_BY_YEAR[2050] == pytest.approx(
+        COAL_PRICE_LIGNITE_BY_YEAR[2026] * (1 + COAL_PRICE_ESCALATION) ** 24
+    )
 
 
 def test_prb_forward_commodity_decline_after_2030():
@@ -427,10 +431,10 @@ def test_prb_forward_commodity_decline_after_2030():
     # Calibration anchors.
     assert COAL_PRICE_PRB_BY_YEAR[2023] == 2.15
     assert COAL_PRICE_PRB_BY_YEAR[2024] == 2.00
-    # Commodity holds flat through 2030, so the curve climbs on rail inflation.
+    # Commodity holds flat through 2030, so the curve climbs on real rail cost.
     assert COAL_PRICE_PRB_BY_YEAR[2030] > COAL_PRICE_PRB_BY_YEAR[2026]
     # From 2031 the commodity component declines 1.5%/yr — the year-over-year
-    # rise slows versus the pre-2031 (rail-inflation-only) step.
+    # rise slows versus the pre-2031 (rail-only) step.
     pre = COAL_PRICE_PRB_BY_YEAR[2030] - COAL_PRICE_PRB_BY_YEAR[2029]
     post = COAL_PRICE_PRB_BY_YEAR[2032] - COAL_PRICE_PRB_BY_YEAR[2031]
     assert post < pre

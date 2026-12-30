@@ -327,7 +327,7 @@ def _lag_row(**over) -> dict:
     """A record that hashed ``_LAG_FIELD`` at its drop value before registration."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     drop_at = K._jsonable(K.cache_key_drop_defaults()[_LAG_FIELD])
     payload[_LAG_FIELD] = drop_at
     recorded = K.head_key(payload, undrop=(_LAG_FIELD,))
@@ -454,7 +454,7 @@ def _surface_row(tmp_path, *, block=None, stamp=True, **over) -> tuple[dict, set
     """A record whose recorded key was hashed with ``_SURF_BLOCK`` appended."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     iso = str(payload["iso"]).upper()
     recorded = K.head_key(payload, surface_block=_SURF_BLOCK)
     assert recorded not in (
@@ -589,7 +589,7 @@ def _epoch_row(tmp_path, *, recorded_epochs, key_epochs) -> tuple[dict, set]:
     """A stamped record hashed with ``key_epochs``, whose stamp says ``recorded_epochs``."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     iso = str(payload["iso"]).upper()
     recorded = K.head_key(payload, surface_block=_SURF_BLOCK, epochs=key_epochs)
     row = {
@@ -614,7 +614,7 @@ def test_d100_record_in_scope_reproduces_only_with_the_epoch_id(tmp_path, monkey
     """(a) In an epoch's scope: the live key carries the id; the stamp must too."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     iso = str(payload["iso"]).upper()
     _pin_epochs(monkeypatch, isos=(iso,), modes=(payload["mode"],))
     assert K.live_epochs(payload) == [_EPOCH_ID]
@@ -647,7 +647,7 @@ def test_d100_record_outside_every_scope_reproduces_with_no_epochs(
     """(b) Scoped to another ISO: the covering set is empty and nothing re-keys."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     iso = str(payload["iso"]).upper()
     other = next(i for i in ("ERCOT", "PJM", "MISO") if i != iso)
     _pin_epochs(monkeypatch, isos=(other,), modes=(payload["mode"],))
@@ -668,7 +668,7 @@ def test_d100_stale_recorded_epoch_set_is_classified_not_unclassified(
     """(c) The stamp's epochs reproduce the literal but are not the covering set."""
     from dataclasses import asdict
 
-    payload = K._jsonable(asdict(K.ScenarioConfig()))
+    payload = K._jsonable(asdict(K.ScenarioConfig(mode="backcast")))
     iso = str(payload["iso"]).upper()
     # Solved under a block but BEFORE the epoch covering it was registered.
     _pin_epochs(monkeypatch, isos=(iso,), modes=(payload["mode"],))

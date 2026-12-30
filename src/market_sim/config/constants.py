@@ -75,6 +75,7 @@ from market_sim.config.capacity_market import (
     RGGI_MEMBER_STATES_BY_YEAR,
     RGGI_RESERVE_ESCALATION,
     RGGI_STATE_CO2_BUDGET,
+    RGGI_VIRGINIA_REENTRY_YEAR,
     RPS_ELIGIBLE_FUELS_BY_ISO,
     RenewableElccCurve,
     SHORT_TON_TO_METRIC_TONNE,
@@ -3750,7 +3751,11 @@ CORRELATED_OUTAGE_CURVE: dict[str, dict[str, dict[str, dict[str, float]]]] = {
 # docs/records/forecast/FINDING-scn-load-2026-09-06.md section 4, never reconciled away,
 # rule 14 [R-ACCURATE].)
 #
-# KNOWN, DISCLOSED, AND ROUTED: every edition's base year is 1-2 years AHEAD of
+# RESOLVED TO 2025 (review-2026-12 L4 bug 4): a plain forecast now starts from
+# measured DEMAND_MEASURED_BASE_YEAR energy (runner._demand_base_year), which is
+# ERCOT's edition base exactly and leaves the 2026-base editions one year of
+# growth ahead until measured 2026 load exists. The original disclosure:
+# every edition's base year is 1-2 years AHEAD of
 # the model's weather_year (default 2024), and _scale_demand compounds from the
 # weather year -- so the model reaches 2030 having applied 1-2 extra years of
 # growth relative to the publication's own base. That offset is NOT absorbed
@@ -3764,6 +3769,12 @@ CORRELATED_OUTAGE_CURVE: dict[str, dict[str, dict[str, dict[str, float]]]] = {
 # on the new mid (the construction this table has always declared), and the row
 # says so. No band is invented, and no ISO's band crosses into another's
 # (rule 25 [R-ISO-SCOPE]).
+# DEMAND_MEASURED_BASE_YEAR: the last complete calendar year of measured hourly
+# load for every ISO (EIA-930 demand, data.eia_loader.load_demand). A plain
+# forecast scales its weather-year load shape to this year's measured energy and
+# compounds growth from here. Advance it when a full 2026 is in the data.
+DEMAND_MEASURED_BASE_YEAR: int = 2025
+
 DEMAND_GROWTH_RATES: dict[str, dict[str, dict[str, float]]] = {
     # ERCOT -- 2025 Long-Term Load Forecast (posted 2025-04-08; ERCOT's LTLF page
     # still lists 2025 as the current long-term vintage). ALL THREE PATHS ARE
@@ -5453,7 +5464,10 @@ RENEWABLE_AVG_CF: dict[str, dict[str, float]] = {
     "SOCO": {"wind": 0.0, "solar": 0.23},
 }
 
-# Installed renewable nameplate capacity (MW) by ISO and technology.
+# Installed renewable nameplate capacity (MW) by ISO and technology. FALLBACK
+# ONLY since review-2026-12: a plain forecast seeds from the measured EIA-860
+# year-end fleet (data.renewables), and this table serves an ISO-fuel with no
+# readable EIA-860 capacity or a hindcast that carries no vintage.
 # Source: ERCOT CDR Dec 2024, CAISO annual report 2024.
 RENEWABLE_INSTALLED_MW: dict[str, dict[str, float]] = {
     "ERCOT": {

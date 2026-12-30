@@ -4693,8 +4693,9 @@ class ScenarioConfig:
     # measured allowance price. CAISO/NYISO/NEISO 2023-2025 are registered, so
     # this is default-on for those backcasts and a no-op everywhere else
     # (ERCOT/MISO have no program; PJM's partial-footprint RGGI program is
-    # registered but ships with price_key=None, so its adder stays $0 unless
-    # pjm_rggi_allowance_pricing below arms the gated measured series).
+    # registered but ships with price_key=None, so its BACKCAST adder stays $0
+    # unless pjm_rggi_allowance_pricing below arms the gated measured series;
+    # years after the measured window always carry the projected RGGI price).
     # See market_sim.policy.carbon.resolve_carbon_price.
     pjm_rggi_allowance_pricing: bool = False  # pjm-146 (GATED, default off,
     # PJM-only, backcast-only): charge PJM's RGGI-member fossil units the
@@ -4711,9 +4712,8 @@ class ScenarioConfig:
     # re-arm every PJM backcast under default-True state_carbon_pricing (a
     # same-key cache invalidation, results/cache.py epoch policy) — promotion
     # to default is an owner decision on the pjm-146 A/B numbers
-    # (PREREG-pjm146-rggi-allowance-2026-08-02.md). Forecast years are
-    # untouched (projected_price still returns 0.0 for PJM — mode B, like
-    # every measured backcast overlay). Registered in
+    # (PREREG-pjm146-rggi-allowance-2026-08-02.md). Forecast years do not read
+    # this flag: projected_price anchors PJM on the same auctions. Registered in
     # _CACHE_KEY_OPTIONAL_FIELDS: byte-identical off, distinct key armed.
     nox_price: float = 0.0  # $/ton NOx
     so2_price: float = 0.0  # $/ton SO2

@@ -21,6 +21,7 @@ import numpy as np
 from market_sim.config.capacity_market import ClearedCapacityPrice
 from market_sim.config.constants import (
     DEFAULT_MARKET_DESIGN,
+    DEMAND_MEASURED_BASE_YEAR,
     MARKET_DESIGN,
     resolve_locality_gross_cone_ratio,
     END_YEAR,
@@ -157,7 +158,10 @@ from market_sim.policy.cap_and_trade import (
     carbon_mc_column,
     per_generator_membership,
 )
-from market_sim.policy.carbon import resolve_carbon_price
+from market_sim.policy.carbon import (
+    footprint_wide_carbon_price,
+    resolve_carbon_price,
+)
 from market_sim.policy.constraints import get_active_policy_constraints
 from market_sim.policy.ira import compute_dispatch_credits
 from market_sim.policy.eac import apply_eac_to_mc, compute_eac_dispatch_credits
@@ -414,14 +418,56 @@ def _get_growth_rate(config: ScenarioConfig, year: int) -> float:
     return resolve_demand_growth_rate(config, year)
 
 
+def _demand_base_year(config: ScenarioConfig) -> int:
+    """Return the year whose energy level the base demand array carries.
+
+    A plain forecast's base load is the weather year's hourly shape scaled to
+    the last measured year's energy (:func:`_rebase_demand_to_measured`), so
+    growth compounds from ``DEMAND_MEASURED_BASE_YEAR``. A backcast or hindcast
+    keeps the weather year itself.
+    """
+    if config.mode != "forecast" or config.hindcast:
+        return config.weather_year
+    return max(config.weather_year, DEMAND_MEASURED_BASE_YEAR)
+
+
+def _rebase_demand_to_measured(
+    base_demand: np.ndarray, config: ScenarioConfig, load_year
+) -> np.ndarray:
+    """Scale the weather-year load to the measured base year's annual energy.
+
+    One ISO-wide factor, so the weather year's hourly shape and zone split are
+    kept and only the level moves (rule 14 [R-ACCURATE]: measured 2025 energy
+    replaces a year of assumed growth on 2024). Returns the same object when
+    the weather year already is the base year.
+
+    Args:
+        base_demand: ``(n_zones, 8760)`` weather-year load, untrimmed.
+        config: Scenario config.
+        load_year: Callable ``year -> (n_zones, 8760)`` array, loading demand
+            with exactly the arguments ``base_demand`` was loaded with.
+    """
+    base_year = _demand_base_year(config)
+    if base_year == config.weather_year:
+        return base_demand
+    factor = float(load_year(base_year).sum()) / float(base_demand.sum())
+    logger.info(
+        "demand base: weather year %d load scaled x%.4f to measured %d energy",
+        config.weather_year,
+        factor,
+        base_year,
+    )
+    return base_demand * factor
+
+
 def _scale_demand(
     base_demand: np.ndarray, config: ScenarioConfig, year: int
 ) -> np.ndarray:
-    """Scale weather-year demand to the target year using compound growth.
+    """Scale base demand to the target year using compound growth.
 
-    ``base_demand`` is the *weather year's* actual hourly load, so growth
-    compounds from ``config.weather_year`` -- not from the first simulated
-    year. Compounding from START_YEAR silently dropped the growth between
+    ``base_demand`` carries the energy level of :func:`_demand_base_year` (the
+    weather year; for a plain forecast the last measured year), so growth
+    compounds from there -- not from the first simulated year. Compounding from START_YEAR silently dropped the growth between
     the weather year and the simulation start (e.g. 2024 actuals presented
     as 2026 demand), an error that then propagated through every forecast
     year. A backcast (``year == weather_year``) still gets a factor of 1.
@@ -447,9 +493,10 @@ def _scale_demand(
     Raises:
         ValueError: On a backward span in a full-forward hindcast.
     """
-    if year >= config.weather_year:
+    base_year = _demand_base_year(config)
+    if year >= base_year:
         factor = 1.0
-        for y in range(config.weather_year, year):
+        for y in range(base_year, year):
             factor *= 1.0 + _get_growth_rate(config, y)
         return base_demand * factor
 
@@ -464,14 +511,14 @@ def _scale_demand(
         )
 
     factor = 1.0
-    for y in range(year, config.weather_year):
+    for y in range(year, base_year):
         factor *= 1.0 + _get_growth_rate(config, y)
     logger.warning(
         "demand de-growth: target year %d precedes weather base %d -- "
         "dividing the weather-year load by the compounded growth over "
         "[%d, %d) (factor %.4f). Previously this span silently applied 1.0.",
         year,
-        config.weather_year,
+        base_year,
         year,
         config.weather_year,
         factor,
@@ -1577,14 +1624,20 @@ def run_scenario_iso(config: ScenarioConfig, iso: str) -> str:
         if (config.mode == "backcast" or config.hindcast)
         else None
     )
-    base_demand = load_demand(
-        iso,
-        config.weather_year,
-        iso_config,
-        td_loss_factor=config.td_loss_factor,
-        include_interchange=not import_generators,
-        strict_demand_profile=config.strict_demand_profile,
-        ercot_tie_zonal_interchange=config.ercot_tie_zonal_interchange,
+
+    def _load_year_demand(load_year: int) -> np.ndarray:
+        return load_demand(
+            iso,
+            load_year,
+            iso_config,
+            td_loss_factor=config.td_loss_factor,
+            include_interchange=not import_generators,
+            strict_demand_profile=config.strict_demand_profile,
+            ercot_tie_zonal_interchange=config.ercot_tie_zonal_interchange,
+        )
+
+    base_demand = _rebase_demand_to_measured(
+        _load_year_demand(config.weather_year), config, _load_year_demand
     )
     wind_cf, wind_cap, solar_cf, solar_cap = load_renewable_profiles(
         iso, config.weather_year, iso_config, config
@@ -2485,7 +2538,9 @@ def run_scenario_iso(config: ScenarioConfig, iso: str) -> str:
             # The annual (seasonality-free) delivered gas price keeps
             # capacity evolution aligned with hourly dispatch fuel costs.
             gas_price_year = resolve_annual_gas_price(config, driver_year)
-            carbon_price_year = resolve_carbon_price(config, driver_year)
+            # A partial-footprint program (PJM's RGGI) is not charged to every
+            # candidate: see footprint_wide_carbon_price.
+            carbon_price_year = footprint_wide_carbon_price(config, driver_year)
             (
                 fleet,
                 loss_tracker,

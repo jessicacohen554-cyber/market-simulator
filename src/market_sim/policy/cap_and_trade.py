@@ -30,8 +30,12 @@ import numpy as np
 from market_sim.config.constants import (
     CAP_AND_TRADE_PROGRAMS,
     CARB_ALLOWANCE_BUDGET,
+    INFLATION_RATE,
+    PJM_RGGI_ALLOWANCE_PRICE_PER_TONNE,
+    REAL_DOLLAR_BASE_YEAR,
     RGGI_MEMBER_STATES_BY_YEAR,
     RGGI_STATE_CO2_BUDGET,
+    RGGI_VIRGINIA_REENTRY_YEAR,
     SHORT_TON_TO_METRIC_TONNE,
     STATE_CARBON_PRICE_BY_ISO,
     CapAndTradeProgram,
@@ -122,8 +126,14 @@ def _membership(
     (plan §5).
     """
     if program.zone_share is not None:
+        # A forward year takes the shares of the last year with its member set.
+        forward = program.name == "RGGI" and year > max(RGGI_MEMBER_STATES_BY_YEAR)
+        share_year = _rggi_membership_year(year) if forward else year
         return np.array(
-            [_zone_share_for_year(program.zone_share.get(z), year) for z in zone_names],
+            [
+                _zone_share_for_year(program.zone_share.get(z), share_year)
+                for z in zone_names
+            ],
             dtype=float,
         )
     external = set(program.external_nodes)
@@ -143,6 +153,55 @@ def measured_price(iso: str, year: int) -> float | None:
     return float(series[year])
 
 
+def _carbon_price_series(iso: str, year: int) -> "dict[int, float] | None":
+    """Return the measured allowance-price series that anchors projections.
+
+    PJM's RGGI series lives in its own registry because its BACKCAST use is
+    gated (``pjm_rggi_allowance_pricing``); its forecast anchor is the same
+    measured auctions as NYISO/NEISO. It anchors years AFTER the measured
+    window only, so a hindcast of a measured year stays under that gate.
+    """
+    if iso == "PJM":
+        series = PJM_RGGI_ALLOWANCE_PRICE_PER_TONNE
+        return series if year > max(series) else None
+    return STATE_CARBON_PRICE_BY_ISO.get(iso)
+
+
+def _escalate_real(anchor: float, last_year: int, year: int, rate: float) -> float:
+    """Escalate a nominal anchor and state it in the model's constant dollars.
+
+    The program escalators (RGGI reserve 7 %/yr, CARB floor 5 % + CPI) are
+    NOMINAL rates, while every other forecast price is constant
+    ``REAL_DOLLAR_BASE_YEAR`` dollars, so the nominal path is deflated at
+    ``INFLATION_RATE``. A year at or before the anchor returns the anchor.
+    """
+    if year <= last_year:
+        return anchor
+    nominal = anchor * (1.0 + rate) ** (year - last_year)
+    return nominal / (1.0 + INFLATION_RATE) ** (year - REAL_DOLLAR_BASE_YEAR)
+
+
+def rggi_member_states(year: int) -> frozenset[str]:
+    """Return the RGGI member states in ``year``.
+
+    The enacted table (:data:`RGGI_MEMBER_STATES_BY_YEAR`) governs the years it
+    covers. From :data:`RGGI_VIRGINIA_REENTRY_YEAR` the member set is the one
+    that included Virginia; between the two the last tabled set holds.
+    """
+    if year in RGGI_MEMBER_STATES_BY_YEAR:
+        return RGGI_MEMBER_STATES_BY_YEAR[year]
+    return RGGI_MEMBER_STATES_BY_YEAR[_rggi_membership_year(year)]
+
+
+def _rggi_membership_year(year: int) -> int:
+    """Return the tabled year whose RGGI membership applies in ``year``."""
+    if year >= RGGI_VIRGINIA_REENTRY_YEAR:
+        return max(y for y, m in RGGI_MEMBER_STATES_BY_YEAR.items() if "VA" in m)
+    return (
+        year if year in RGGI_MEMBER_STATES_BY_YEAR else max(RGGI_MEMBER_STATES_BY_YEAR)
+    )
+
+
 def projected_price(program: CapAndTradeProgram, iso: str, year: int) -> float:
     """Return the projected forward-year allowance price ($/tCO2).
 
@@ -151,17 +210,17 @@ def projected_price(program: CapAndTradeProgram, iso: str, year: int) -> float:
     published price-containment-band rate (:attr:`CapAndTradeProgram.
     escalation_rate`). This is an explicitly-labelled scenario trajectory (a
     floor-band escalator, plan §7), NOT a market-price forecast, and it is
-    never tuned to a residual (CLAUDE.md rule 1). Returns ``0.0`` when the ISO
-    has no measured anchor series (PJM).
+    never tuned to a residual (CLAUDE.md rule 1). Stated in constant
+    ``REAL_DOLLAR_BASE_YEAR`` dollars (:func:`_escalate_real`). Returns ``0.0``
+    when the ISO has no measured anchor series.
     """
-    series = STATE_CARBON_PRICE_BY_ISO.get(iso)
+    series = _carbon_price_series(iso, year)
     if not series:
         return 0.0
     last_year = max(series)
-    anchor = float(series[last_year])
-    if year <= last_year:
-        return anchor
-    return anchor * (1.0 + program.escalation_rate) ** (year - last_year)
+    return _escalate_real(
+        float(series[last_year]), last_year, year, program.escalation_rate
+    )
 
 
 def named_program_price(
@@ -182,30 +241,30 @@ def named_program_price(
       escalates at CPI only. Falls back to ``"mid"`` when no floor series is
       landed for the program (RGGI — no guessing a floor value).
 
-    Returns ``0.0`` when the ISO has no measured anchor series (PJM).
+    Returns ``0.0`` when the ISO has no measured anchor series.
     """
     from market_sim.config.constants import (
         CARB_FLOOR_PRICE,
         CARBON_PROGRAM_PRICE_PATH_ESCALATION_MULTIPLIER,
-        INFLATION_RATE,
     )
 
     if path == "low" and program.name == "CARB" and CARB_FLOOR_PRICE:
         last_year = max(CARB_FLOOR_PRICE)
-        anchor = float(CARB_FLOOR_PRICE[last_year])
-        if year <= last_year:
-            return anchor
-        return anchor * (1.0 + INFLATION_RATE) ** (year - last_year)
+        return _escalate_real(
+            float(CARB_FLOOR_PRICE[last_year]), last_year, year, INFLATION_RATE
+        )
 
     multiplier = CARBON_PROGRAM_PRICE_PATH_ESCALATION_MULTIPLIER.get(path, 1.0)
-    series = STATE_CARBON_PRICE_BY_ISO.get(iso)
+    series = _carbon_price_series(iso, year)
     if not series:
         return 0.0
     last_year = max(series)
-    anchor = float(series[last_year])
-    if year <= last_year:
-        return anchor
-    return anchor * (1.0 + program.escalation_rate * multiplier) ** (year - last_year)
+    return _escalate_real(
+        float(series[last_year]),
+        last_year,
+        year,
+        program.escalation_rate * multiplier,
+    )
 
 
 def resolve_carbon_program(
@@ -287,10 +346,6 @@ def resolve_carbon_program(
             # STATE_CARBON_PRICE_BY_ISO so the default-True
             # state_carbon_pricing flag cannot arm it silently (same-key
             # cache invalidation; promotion path documented at the registry).
-            from market_sim.config.fuel_trajectories import (
-                PJM_RGGI_ALLOWANCE_PRICE_PER_TONNE,
-            )
-
             year_price = PJM_RGGI_ALLOWANCE_PRICE_PER_TONNE.get(year)
             price = None if year_price is None else float(year_price)
     else:
@@ -508,9 +563,7 @@ def per_generator_membership(
         return baseline
 
     member_states = (
-        RGGI_MEMBER_STATES_BY_YEAR.get(
-            year, RGGI_MEMBER_STATES_BY_YEAR[max(RGGI_MEMBER_STATES_BY_YEAR)]
-        )
+        rggi_member_states(year)
         if program.name == "RGGI"
         else frozenset(program.member_states)
     )
@@ -560,13 +613,18 @@ def carbon_mc_column(
        against the year's member set, with the committed ``PJM_RGGI_ZONE_SHARE``
        fallback for synthetic rows (:func:`per_generator_membership`).
 
-    Note the column is built from the RESOLUTION's ``price_adder`` (the program
+    **Forecast composition.** A forecast can also carry a federal component,
+    which every plant pays whether or not its state is a RGGI member. The owner's
+    floor ruling (S2) is applied per plant: a member pays
+    ``max(federal path, program)``, a non-member the path alone, and
+    ``carbon_price_delta`` is added to both; a ``carbon_price`` override replaces
+    the whole trajectory for every plant, so the scalar is returned. With no
+    federal component this is ``m[g] × price_adder``, as in a backcast.
+
+    In a backcast the column is built from the RESOLUTION's ``price_adder`` (the program
     adder alone), not from ``carbon_price`` (which may also carry a scalar
     override or ``carbon_price_delta``): this is the backcast's construction,
-    kept identical here rather than re-decided. Whether a federal component
-    should stack membership-free on top of a partial-footprint state adder is
-    owner card D-1 territory (the additive/floor question) and is deliberately
-    NOT answered by this seam.
+    kept identical here rather than re-decided.
 
     Args:
         config: Scenario config (``iso``, ``mode``, the carbon toggles).
@@ -592,6 +650,16 @@ def carbon_mc_column(
     resolution = resolve_carbon_program(config, year, zone_names=zone_names)
     if resolution is None or not resolution.price_adder:
         return carbon_price
-    return per_generator_membership(
+    adder = float(resolution.price_adder)
+    forecast = config.mode != "backcast"
+    if forecast and config.carbon_price != 0:
+        return carbon_price
+    member = per_generator_membership(
         iso, year, resolution.membership, fleet_arrays, plant_state=plant_state
-    ) * float(resolution.price_adder)
+    )
+    if not forecast:
+        return member * adder
+    from market_sim.policy.carbon import footprint_wide_carbon_price, rff_path_price
+
+    path = rff_path_price(config.carbon_price_path, year)
+    return footprint_wide_carbon_price(config, year) + member * max(adder - path, 0.0)

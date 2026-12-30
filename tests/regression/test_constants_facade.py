@@ -178,6 +178,7 @@ MOVED_SURFACE: dict[str, tuple[str, ...]] = {
         "RENEWABLE_NQC_CURVES_BY_ISO",
         "RGGI_MEMBER_STATES_BY_YEAR",
         "RGGI_RESERVE_ESCALATION",
+        "RGGI_VIRGINIA_REENTRY_YEAR",
         "RGGI_STATE_CO2_BUDGET",
         # FFR-7B Arm 1: the statute-defined RPS eligible-fuel sets.
         "RPS_ELIGIBLE_FUELS_BY_ISO",

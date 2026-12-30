@@ -337,15 +337,17 @@ class TestScaleDemandBothDirections(unittest.TestCase):
         return np.ones((2, 24))
 
     def test_forward_span_unchanged(self):
+        # A plain forecast's base carries measured 2025 energy (the rebase),
+        # so growth compounds from 2025 whatever the weather year.
         config = ScenarioConfig(iso="ERCOT", weather_year=2024)
         expected = 1.0
-        for y in (2024, 2025, 2026):
+        for y in (2025, 2026):
             expected *= 1.0 + resolve_demand_growth_rate(config, y)
         got = _scale_demand(self._base(), config, 2027)
         self.assertAlmostEqual(float(got[0, 0]), expected)
 
     def test_same_year_is_unity(self):
-        config = ScenarioConfig(iso="ERCOT", weather_year=2024)
+        config = ScenarioConfig(iso="ERCOT", weather_year=2024, mode="backcast")
         got = _scale_demand(self._base(), config, 2024)
         self.assertAlmostEqual(float(got[0, 0]), 1.0)
 
@@ -359,10 +361,10 @@ class TestScaleDemandBothDirections(unittest.TestCase):
         self.assertAlmostEqual(got, 1.0 / expected)
 
     def test_directions_compose_to_identity(self):
-        forward = ScenarioConfig(iso="ERCOT", weather_year=2024)
+        forward = ScenarioConfig(iso="ERCOT", weather_year=2025)
         backward = ScenarioConfig(iso="ERCOT", weather_year=2027)
         grown = _scale_demand(self._base(), forward, 2027)
-        round_trip = _scale_demand(grown, backward, 2024)
+        round_trip = _scale_demand(grown, backward, 2025)
         np.testing.assert_allclose(round_trip, self._base())
 
     def test_full_forward_hindcast_hard_errors_on_a_backward_span(self):

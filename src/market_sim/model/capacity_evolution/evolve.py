@@ -919,8 +919,7 @@ def evolve_fleet(
     # RENEWABLE_INSTALLED_MW constant — up to 7.8x the vintage fleet (ERCOT
     # solar 2020) — against which every injected MW double-counted invisibly,
     # which is why the hindcast arm of this channel was blocked. A plain
-    # FORECAST still seeds from RENEWABLE_INSTALLED_MW, which is correct
-    # there: it is the current fleet the projection starts from.
+    # FORECAST seeds the same way from the canonical snapshot's year-end fleet.
     _procured_flow_mw: dict[str, float] = {}
     if procured_vre:
         for _r in procured_vre:

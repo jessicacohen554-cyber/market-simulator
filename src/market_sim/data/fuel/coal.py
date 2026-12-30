@@ -14,6 +14,7 @@ from functools import lru_cache
 import numpy as np
 
 from market_sim.config.constants import (
+    COAL_PRICE_ESCALATION,
     END_YEAR,
     INFLATION_RATE,
     LIGNITE_PRICE_2023_25,
@@ -23,6 +24,7 @@ from market_sim.config.constants import (
     PRB_PRICE_BY_YEAR,
     PRB_RAIL_DIESEL_SHARE,
     PRB_RAIL_NONDIESEL_SHARE,
+    REAL_DOLLAR_BASE_YEAR,
 )
 from market_sim.config.scenarios import ScenarioConfig
 
@@ -48,16 +50,22 @@ def _build_coal_price_trajectories() -> tuple[dict[int, float], dict[int, float]
     commodity_base = PRB_COMMODITY_SHARE * avg_prb
     rail_diesel = PRB_RAIL_DIESEL_SHARE * avg_prb  # held flat forward
     rail_nondiesel_base = PRB_RAIL_NONDIESEL_SHARE * avg_prb
+    # Projection years are constant REAL_DOLLAR_BASE_YEAR dollars, like every
+    # other price in the model, so they grow at the cited REAL rate
+    # (COAL_PRICE_ESCALATION, EIA AEO), never at general inflation.
+    lignite_base = LIGNITE_PRICE_2023_25 * (1.0 + INFLATION_RATE) ** (
+        REAL_DOLLAR_BASE_YEAR - 2025
+    )
     for y in range(2026, END_YEAR + 1):
-        lignite[y] = LIGNITE_PRICE_2023_25 * (1.0 + INFLATION_RATE) ** (y - 2025)
+        real_growth = (1.0 + COAL_PRICE_ESCALATION) ** (y - REAL_DOLLAR_BASE_YEAR)
+        lignite[y] = lignite_base * real_growth
         if y <= PRB_COMMODITY_FLAT_THROUGH:
             commodity = commodity_base
         else:
             commodity = commodity_base * (1.0 - PRB_COMMODITY_DECLINE) ** (
                 y - PRB_COMMODITY_FLAT_THROUGH
             )
-        rail_nondiesel = rail_nondiesel_base * (1.0 + INFLATION_RATE) ** (y - 2026)
-        prb[y] = commodity + rail_diesel + rail_nondiesel
+        prb[y] = commodity + rail_diesel + rail_nondiesel_base * real_growth
     return lignite, prb
 
 

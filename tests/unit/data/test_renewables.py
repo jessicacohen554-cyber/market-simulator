@@ -11,6 +11,7 @@ from market_sim.config.constants import (
 from market_sim.config.iso_configs import get_iso_config
 from market_sim.config.scenarios import ScenarioConfig
 from market_sim.data.eia_loader import load_eia_hourly_renewable_gen
+from market_sim.data.fleet import EIA860_OPERABLE_VINTAGE
 from market_sim.data.renewables import (
     _distribute_by_eia860,
     _eia860_monthly_capacity,
@@ -75,10 +76,8 @@ def test_zone_distribution_from_eia860():
     assert wind_cf.shape == (iso_config.n_zones, HOURS_PER_YEAR)
 
     # The full ISO fleet is spread across every zone, not parked in one.
-    np.testing.assert_allclose(wind_cap.sum(), RENEWABLE_INSTALLED_MW["ERCOT"]["wind"])
-    np.testing.assert_allclose(
-        solar_cap.sum(), RENEWABLE_INSTALLED_MW["ERCOT"]["solar"]
-    )
+    np.testing.assert_allclose(wind_cap.sum(), _measured_base_mw("ERCOT", "wind"))
+    np.testing.assert_allclose(solar_cap.sum(), _measured_base_mw("ERCOT", "solar"))
     assert (wind_cap > 0.0).sum() >= 3
     assert (solar_cap > 0.0).sum() >= 3
 
@@ -88,9 +87,9 @@ def test_zone_distribution_from_eia860():
     assert solar_cap[west] == solar_cap.max()
 
     # Per-zone capacity tracks the EIA-860 zone shares.
-    wind_shares = _eia860_zone_shares("ERCOT", "wind", _CAL_YEAR)
+    wind_shares = _eia860_zone_shares("ERCOT", "wind", EIA860_OPERABLE_VINTAGE)
     for i, zone in enumerate(iso_config.zone_names):
-        expected = RENEWABLE_INSTALLED_MW["ERCOT"]["wind"] * wind_shares[zone]
+        expected = wind_cap.sum() * wind_shares[zone]
         np.testing.assert_allclose(wind_cap[i], expected)
 
     # Every zone holding capacity carries a non-zero CF profile.
@@ -99,6 +98,28 @@ def test_zone_distribution_from_eia860():
             assert wind_cf[i].sum() > 0.0
         else:
             assert np.all(wind_cf[i] == 0.0)
+
+
+def _measured_base_mw(iso: str, fuel: str) -> float:
+    """Year-end MW of the canonical EIA-860 snapshot, the plain-forecast base."""
+    monthly = _eia860_monthly_capacity(
+        iso,
+        fuel,
+        get_iso_config(iso).zone_names,
+        EIA860_OPERABLE_VINTAGE,
+        vintage_coords=True,
+    )
+    return float(monthly[:, -1].sum())
+
+
+def test_forecast_takes_no_commissioning_ramp():
+    """A forecast year's fleet is online all year, whatever the ramp flag says."""
+    iso_config = get_iso_config("ERCOT")
+    on = ScenarioConfig(weather_year=_CAL_YEAR, iso="ERCOT")
+    off = on.with_overrides(vintage_capacity_ramp=False)
+    _, _, cf_on, _ = load_renewable_profiles("ERCOT", _CAL_YEAR, iso_config, on)
+    _, _, cf_off, _ = load_renewable_profiles("ERCOT", _CAL_YEAR, iso_config, off)
+    np.testing.assert_allclose(cf_on, cf_off)
 
 
 def test_vintage_monthly_ramp():
@@ -115,17 +136,12 @@ def test_vintage_monthly_ramp():
     # Capacity only accumulates over the year — never decreases month to month.
     assert np.all(np.diff(monthly, axis=1) >= -1e-9)
 
-    # With the ramp on, modeled solar output in January is below the
-    # ramp-off (flat year-end capacity) baseline; the two agree in December.
+    # With the ramp on, output in January is below the ramp-off (flat year-end
+    # capacity) baseline; the two agree in December.
     iso_config = get_iso_config("ERCOT")
-    ramp_on = ScenarioConfig(weather_year=_CAL_YEAR, iso="ERCOT")
-    ramp_off = ramp_on.with_overrides(vintage_capacity_ramp=False)
-    _, _, solar_cf_on, _ = load_renewable_profiles(
-        "ERCOT", _CAL_YEAR, iso_config, ramp_on
-    )
-    _, _, solar_cf_off, _ = load_renewable_profiles(
-        "ERCOT", _CAL_YEAR, iso_config, ramp_off
-    )
+    flat_cf = np.full(HOURS_PER_YEAR, 0.25)
+    solar_cf_on, _ = _distribute_by_eia860(flat_cf, dec_total, monthly, True, None)
+    solar_cf_off, _ = _distribute_by_eia860(flat_cf, dec_total, monthly, False, None)
     west = iso_config.zone_names.index("West")
     jan_hours = slice(0, 31 * 24)
     dec_hours = slice(HOURS_PER_YEAR - 31 * 24, HOURS_PER_YEAR)
@@ -158,12 +174,12 @@ def test_calibration_backcast_uses_eia860_actual_capacity():
     assert 34_000.0 < wind_cap.sum() < 39_000.0
 
 
-def test_forward_run_uses_renewable_installed_mw():
-    """A forward run keeps the RENEWABLE_INSTALLED_MW projection base.
+def test_forward_run_starts_from_the_measured_fleet():
+    """A forward run starts from the canonical EIA-860 year-end fleet.
 
     The default ``mode="forecast"`` is a forward projection (the path a
     2026+ simulation year takes), so capacity stays anchored to the
-    current-fleet ``RENEWABLE_INSTALLED_MW`` constants regardless of which
+    latest measured fleet regardless of which
     weather year supplies the CF shape -- even when a gas-price sensitivity
     pins ``gas_price_override`` (which previously, and wrongly, flipped the
     loader into backcast mode).
@@ -176,10 +192,8 @@ def test_forward_run_uses_renewable_installed_mw():
     _, wind_cap, _, solar_cap = load_renewable_profiles(
         "ERCOT", _CAL_YEAR, iso_config, config
     )
-    np.testing.assert_allclose(
-        solar_cap.sum(), RENEWABLE_INSTALLED_MW["ERCOT"]["solar"]
-    )
-    np.testing.assert_allclose(wind_cap.sum(), RENEWABLE_INSTALLED_MW["ERCOT"]["wind"])
+    np.testing.assert_allclose(solar_cap.sum(), _measured_base_mw("ERCOT", "solar"))
+    np.testing.assert_allclose(wind_cap.sum(), _measured_base_mw("ERCOT", "wind"))
 
 
 def _load_under_vintage(iso, year, iso_config, config, vintage):
@@ -314,7 +328,7 @@ def test_hindcast_seed_is_not_derated_by_the_vintage_ramp():
 
 
 def test_plain_forecast_ignores_the_vintage_seed():
-    """A non-hindcast forecast keeps RENEWABLE_INSTALLED_MW, vintage or not.
+    """A non-hindcast forecast keeps the canonical fleet, vintage or not.
 
     ``eia860_vintage_year`` alone must not move the production forecast path:
     the runner only arms the vintage switch for a backcast or a hindcast, and
@@ -326,8 +340,28 @@ def test_plain_forecast_ignores_the_vintage_seed():
     _, wind_cap, _, solar_cap = load_renewable_profiles(
         "MISO", _TEST_YEAR, iso_config, config
     )
-    np.testing.assert_allclose(solar_cap.sum(), RENEWABLE_INSTALLED_MW["MISO"]["solar"])
-    np.testing.assert_allclose(wind_cap.sum(), RENEWABLE_INSTALLED_MW["MISO"]["wind"])
+    np.testing.assert_allclose(solar_cap.sum(), _measured_base_mw("MISO", "solar"))
+    np.testing.assert_allclose(wind_cap.sum(), _measured_base_mw("MISO", "wind"))
+
+
+def test_forecast_base_covers_pjm_plants_newer_than_the_zone_table():
+    """PJM's 2024-2025 build is zoned from coordinates, not dropped."""
+    _, _, _, solar_cap = load_renewable_profiles(
+        "PJM", _TEST_YEAR, get_iso_config("PJM"), ScenarioConfig(iso="PJM")
+    )
+    zones = get_iso_config("PJM").zone_names
+    table_only = _eia860_monthly_capacity(
+        "PJM", "solar", zones, EIA860_OPERABLE_VINTAGE
+    )
+    assert solar_cap.sum() > 1.3 * table_only[:, -1].sum()
+
+
+def test_nyiso_forecast_solar_excludes_what_demand_already_nets():
+    """NYISO's forecast solar base is its market-generator registry."""
+    _, _, _, solar_cap = load_renewable_profiles(
+        "NYISO", _TEST_YEAR, get_iso_config("NYISO"), ScenarioConfig(iso="NYISO")
+    )
+    assert solar_cap.sum() < 0.5 * _measured_base_mw("NYISO", "solar")
 
 
 def test_hindcast_without_a_vintage_keeps_the_constant():
