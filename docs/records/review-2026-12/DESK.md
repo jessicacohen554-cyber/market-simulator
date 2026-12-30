@@ -21,7 +21,7 @@ forecast skill before spending more.
 |---|---|---|---|---|
 | L1 cleanup map | 1 | `L1-cleanup.md` | no | launched |
 | L2 speed | 2 | `L2-speed.md` | no | launched |
-| L3 critical review | 3 | `L3-critical-review.md` | no | launched |
+| L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | launched |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
@@ -44,3 +44,12 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
   for every claim. Label each claim **measured** (you ran it), **read** (a repo record says so) or **inferred**.
 - Repo records, including this desk, were written by earlier AI sessions. Check them; do not trust them.
 - "Nothing found" and "could not determine" are valid results. Do not pad and do not soften.
+
+## Desk checks
+
+| Lane | Claim checked | Result |
+|---|---|---|
+| L3 | The scored CO2 is model TWh x same-year measured class intensity, not the model's own CO2 | confirmed: `_fossil_co2`, `scripts/render_calibration_html.py:1065`, called with the benchmark's intensity |
+| L3 | SPP 2019-20 "actual" CO2 is corrupt | confirmed: 169-182 Mt against 119 Mt in 2021, on similar fossil TWh. The desk's first 3.4 % / 7.3 % / r 0.93 figures included these years and used the flattering metric; do not quote them |
+| L3 | ERCOT forecast reference case sheds 12.9 % of load in 2030 | confirmed: invariant I3 FAIL, 127 TWh unserved, reserve margin -25 % |
+| L3 | Response slopes and outage-window idling | not yet checked by the desk |
