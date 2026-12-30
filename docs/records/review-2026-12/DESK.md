@@ -23,7 +23,7 @@ forecast skill before spending more.
 | L2 speed | 2 | `L2-speed.md` | no | launched |
 | L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
 | L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
-| L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | launched |
+| L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | launched |
 | L9 2026 data | 9 | `L9-data-2026.md` | no | launched |
 | LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | launched |
@@ -53,3 +53,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L3 | SPP 2019-20 "actual" CO2 is corrupt | confirmed: 169-182 Mt against 119 Mt in 2021, on similar fossil TWh. The desk's first 3.4 % / 7.3 % / r 0.93 figures included these years and used the flattering metric; do not quote them |
 | L3 | ERCOT forecast reference case sheds 12.9 % of load in 2030 | confirmed: invariant I3 FAIL, 127 TWh unserved, reserve margin -25 % |
 | L3 | Response slopes and outage-window idling | not yet checked by the desk |
+| L6 | Plant-level CO2 absolute error 16-29 % in 2024 (net 0 to -6 %) | confirmed: script re-run, same table |
+| L6 | Fossil-only rate labelled as the Scope 2 location-based factor | confirmed: `src/market_sim/results/emissions.py:47` |
+| L6 | Wind/solar credits end after 2027 for every project; Virginia missing from RGGI | confirmed in code (`scenarios.py:5870`, `capacity_market.py:353`); the outside sources (KPMG, ICAP) say what the report says |
+| L6 | "Imports carry zero CO2" | **narrowed:** true for the main total and for regional isolation, but the exporter does write a separate `import_co2_mt_reported` line, mostly at a default factor |
