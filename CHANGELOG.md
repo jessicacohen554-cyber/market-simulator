@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 — the MILP unit-commitment stage is removed (review desk lane LK)
+
+Owner ruling D4: *"Let's kill the MILP then if it's not useful"*. Deleted under rule 26: `model/uc/`, `pipeline/uc.py`,
+the RUC pass, the UC commitment demand, the VLR pocket and Sector-1 self-commitment rows, the SPP spinning share, the
+coal synchronization floor release, their `ScenarioConfig` fields, clean datatypes, tests and tools. Every field was
+off at its registered default, so no cache key moves and no keeper changes. P0 → P1 are again the only passes.
+Record: `docs/records/review-2026-12/LK-milp-removal.md`.
+
 ## 2026-10-16 — uc-milp UC-RUC-BUILD: the reliability-commitment pass (`uc_reliability_commitment`, engine uc-1.9)
 
 Owner rulings R12 and R15. A default-off RUC pass inside the UC stage: after P1 ("P1a") a zero-LP

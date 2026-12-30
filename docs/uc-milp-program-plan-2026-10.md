@@ -1,3 +1,8 @@
+> **CLOSED 2026-12-30.** Owner ruling D4 (review desk 2026-12): *"Let's kill the MILP then if it's not useful"*.
+> The stage was rejected on all six ISOs tested and has been deleted from the code (rule 26). Why, what was
+> removed and what is left: [`records/review-2026-12/LK-milp-removal.md`](records/review-2026-12/LK-milp-removal.md).
+> Evidence: `records/<iso>/ucmilp/`, `records/governance/uc-milp-2026-10/`. Everything below is the historical record.
+
 > Status: CHARTERED (2026-10-03) — the MILP unit-commitment program: feasibility verdict, architecture, phases, testing protocol, desk charter and owner decision queue. Owner: jessicacohen554. **Chartered 2026-10-03** (R1, R2 in §8.1): D-0 charter, D-1 signed. Zero LP so far; no `src/`, spec, `CLAUDE.md`, keeper, matrix or rubric change yet. Evidence under `docs/records/governance/uc-milp-2026-10/`.
 
 # MILP unit-commitment program — plan (October 2026)
