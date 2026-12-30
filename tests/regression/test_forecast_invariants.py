@@ -955,61 +955,6 @@ def test_paired_run_configs_cli_json_and_pair_kind_guard(tmp_path, capsys):
         C.main(["--paired-run-configs", str(base), str(high), "--pair-kind", "gas_up"])
 
 
-_GOLDEN_FAMILIES = Path(__file__).resolve().parents[2] / "results/ff-t3-neiso-golden"
-_LIVE_CARBON_PAIRS = [
-    (fam, "carbon_plus25") for fam in ("bau", "bau-d46", "bau-prera-2026-08-31")
-]
-_ARCHIVED_CARBON_PAIR = ("bau-prera-2026-08-31", "carbon25")
-
-
-def _arm_rc(family: str, arm: str) -> Path:
-    return _GOLDEN_FAMILIES / family / "fc6" / "arms" / arm / "run_config.json"
-
-
-@pytest.mark.parametrize("family,arm", _LIVE_CARBON_PAIRS)
-def test_committed_live_carbon_pairs_are_monotone_plus25_every_year(family, arm):
-    """capx-D73 phase 0(c): every committed carbon_plus25 pair resolves to
-    +$25.00/t above its base in all 25 solved years — the guard's live effect
-    is nil (FINDING-capx-d73-2026-09-06.md §2.3)."""
-    base, high = _arm_rc(family, "base"), _arm_rc(family, arm)
-    if not (base.exists() and high.exists()):
-        pytest.skip(f"{family}/{arm} run_config.json not checked out")
-    import warnings
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)  # deleted-knob drops
-        rows = C.run_paired_run_configs(base, high)
-    premise = next(r for r in rows if r.ident == "P1.premise")
-    assert premise.status == C.PASS
-    assert len(premise.data["years"]) == 25
-    assert all(d == pytest.approx(25.0, abs=1e-6) for d in premise.data["delta"])
-
-
-def test_committed_archived_carbon25_pair_is_inverted_in_every_year():
-    """capx-D73 phase 0(c): the archived D21 `carbon25` arm (the ONLY
-    inverted pair in the repository) is a cut of −$1.05 (2026) → −$107.16
-    (2050) against its base, so the guard emits MIS-CONSTRUCTED for it and
-    never a scored P1 — D23 §2.5 / D72 §6 to the cent."""
-    family, arm = _ARCHIVED_CARBON_PAIR
-    base, high = _arm_rc(family, "base"), _arm_rc(family, arm)
-    if not (base.exists() and high.exists()):
-        pytest.skip(f"{family}/{arm} run_config.json not checked out")
-    import warnings
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        rows = C.run_paired_run_configs(base, high)
-    by = {r.ident: r for r in rows}
-    premise = by["P1.premise"]
-    assert premise.status == C.FAIL and "25/25 years" in premise.detail
-    assert premise.data["years"][0] == 2026 and premise.data["years"][-1] == 2050
-    assert premise.data["delta"][0] == pytest.approx(-1.05, abs=0.005)
-    assert premise.data["delta"][-1] == pytest.approx(-107.16, abs=0.005)
-    assert premise.data["base"][0] == pytest.approx(26.05, abs=0.005)
-    assert all(d < 0.0 for d in premise.data["delta"])
-    assert by["P1"].status == C.SKIP
-
-
 def test_p2_merit_sign():
     base = _mk_run([], years={2026: _mk_yeardata(2026, fuels=("gas_cc", "coal"))})
     gas_up = _mk_run([], years={2026: _mk_yeardata(2026, fuels=("gas_cc", "coal"))})
@@ -1178,45 +1123,6 @@ def test_p2_summaries_cli_scores_gas_up_only(tmp_path):
     assert [r.ident for r in rows] == ["P2"] and rows[0].status == C.PASS
     with pytest.raises(SystemExit):
         C.run_paired_summaries(base, up, "carbon")
-
-
-_GOLDEN2_ARMS = (
-    Path(__file__).resolve().parents[2] / "results/ff-t3-neiso-golden/bau/fc6/arms"
-)
-
-
-@pytest.mark.skipif(
-    not (_GOLDEN2_ARMS / "gasup150/full_horizon_summary.json").exists(),
-    reason="golden-2 FC-6 arm summaries not checked out",
-)
-def test_p2_legacy_key_on_committed_golden2_summaries_reproduces_the_committed_row():
-    """Control: the retired per-class key, computed at summary grain, reproduces
-    the committed golden-2 P2 detail ('year 2050: wrong: gas_cc↓') exactly —
-    the summary grain IS the cache grain the committed row was scored on."""
-    b = C.p2_evidence_from_summary(
-        json.loads((_GOLDEN2_ARMS / "base/full_horizon_summary.json").read_text())
-    )
-    g = C.p2_evidence_from_summary(
-        json.loads((_GOLDEN2_ARMS / "gasup150/full_horizon_summary.json").read_text())
-    )
-    year = max(set(b) & set(g))
-    fb, fg = b[year]["fuel_gen"], g[year]["fuel_gen"]
-    assert year == 2050 and fb.get("coal", 0) == 0
-    legacy_failed = [
-        n
-        for n, ok in (
-            ("gas_cc↓", fg.get("gas_cc", 0) <= fb.get("gas_cc", 0) + 1e-6),
-            ("price↑", g[year]["lw_price"] >= b[year]["lw_price"] - 1e-6),
-        )
-        if not ok
-    ]
-    assert (
-        f"year {year}: wrong: " + ",".join(legacy_failed) == "year 2050: wrong: gas_cc↓"
-    )
-    # And the repaired row's evidence block records exactly that confound.
-    r = C.check_p2_merit_sign_evidence(b, g)
-    assert r.data["legacy_gas_cc_key"]["would_fail"] is True
-    assert r.data["legacy_gas_cc_key"]["base_mwh"] == 0.0
 
 
 def test_p3_perturbation_stability():

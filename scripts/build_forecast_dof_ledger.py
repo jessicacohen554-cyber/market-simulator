@@ -73,7 +73,7 @@ the run and are reported in ``epoch_drift``, not scored as entries.
 Usage::
 
     # write the ledger next to a forecast/hindcast run's config
-    python scripts/build_forecast_dof_ledger.py results/ff-t1f-s4b-ara/neiso
+    python scripts/build_forecast_dof_ledger.py <bundle>
 
     # inspect without writing
     python scripts/build_forecast_dof_ledger.py <bundle> --stdout

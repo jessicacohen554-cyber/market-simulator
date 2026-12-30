@@ -43,9 +43,9 @@ Usage (rubric §8)::
 
     # T1-F short-forecast bundle (invariants + adequacy + provenance + runtime):
     python scripts/forecast_verdict.py --tier t1f \
-        --summary results/ff-t1f-baseline/ercot/full_horizon_summary.json \
-        --run-config results/ff-t1f-baseline/ercot/run_config.json \
-        --json-out results/ff-t1f-baseline/ercot/forecast_verdict.json
+        --summary <run>/full_horizon_summary.json \
+        --run-config <run>/run_config.json \
+        --json-out <run>/forecast_verdict.json
 
     # T1-H hindcast bundle (FC-3 primary):
     python scripts/forecast_verdict.py --tier t1h \
@@ -60,9 +60,9 @@ Usage (rubric §8)::
 
     # Re-solve superseding a preserved prior (adds the report-only §3 delta block):
     python scripts/forecast_verdict.py --tier t1f \
-        --summary results/ff-t1f-d105/neiso/full_horizon_summary.json \
-        --prior-summary results/ff-t1f-d50/neiso/full_horizon_summary.json \
-        --run-config results/ff-t1f-d105/neiso/run_config.json
+        --summary <run>/full_horizon_summary.json \
+        --prior-summary <prior run>/full_horizon_summary.json \
+        --run-config <run>/run_config.json
 """
 
 from __future__ import annotations

@@ -98,7 +98,7 @@ class TestOffPathByteIdentical(unittest.TestCase):
         fleet_arrays, mc_cost, result, base_demand = _three_unit_fixture()
         config = ScenarioConfig(iso="ERCOT", mode="forecast")
         signal = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=2
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=2
         )
         np.testing.assert_allclose(signal[0], [10.0, 20.0, 50.0, 50.0])
         np.testing.assert_allclose(signal[1], signal[0])
@@ -107,11 +107,11 @@ class TestOffPathByteIdentical(unittest.TestCase):
         fleet_arrays, mc_cost, result, base_demand = _three_unit_fixture()
         config = ScenarioConfig(iso="ERCOT", mode="forecast")
         implicit = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=1
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=1
         )
         explicit = _lookahead_reprice_signal(
             config,
-            2024,
+            2025,
             base_demand,
             fleet_arrays,
             mc_cost,
@@ -128,12 +128,12 @@ class TestOffPathByteIdentical(unittest.TestCase):
         fleet_arrays, mc_cost, result, base_demand = _three_unit_fixture()
         config = ScenarioConfig(iso="ERCOT", mode="forecast")
         plain = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=1
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=1
         )
         diag: dict = {}
         observed = _lookahead_reprice_signal(
             config,
-            2024,
+            2025,
             base_demand,
             fleet_arrays,
             mc_cost,
@@ -142,7 +142,7 @@ class TestOffPathByteIdentical(unittest.TestCase):
             diagnostics=diag,
         )
         self.assertTrue(np.array_equal(plain, observed))
-        self.assertEqual(diag["entering_year"], 2024)
+        self.assertEqual(diag["entering_year"], 2025)
         np.testing.assert_allclose(diag["net_load_mw"], base_demand.sum(axis=0))
         np.testing.assert_allclose(
             diag["installed_headroom_mw"],

@@ -116,13 +116,9 @@ INV_NAMES = {
 # their sidecars and results dirs. The narrative comments that explained those
 # entries stay as history; ``ff-verdicts.json`` keeps their verdict keys (a
 # verdict with no run renders nowhere, exactly like the -ff2d keys).
+# 2026-12-30 (owner ruling): every stored 2026+ forecast run, its verdict keys
+# and its map rows were deleted; only hindcasts and crossovers remain here.
 VERDICT_MAP = {
-    "ercot-2026-2030-ff-t1-gate": "ercot-t1f",
-    "caiso-2026-2030-ff-t1-gate": "caiso-t1f",
-    "pjm-2026-2030-ff-t1-gate": "pjm-t1f",
-    "miso-2026-2030-ff-t1-gate": "miso-t1f",
-    "nyiso-2026-2030-ff-t1-gate": "nyiso-t1f",
-    "neiso-2026-2030-ff-t1-gate": "neiso-t1f",
     # Only the FF-2D re-solve (-ff2d) carries the FF-2D t1x verdict. The older
     # plain FF-0E crossover solves have their OWN (different) dispatch-skill score,
     # so attaching the ff2d verdict to them would contradict the run's own score
@@ -468,37 +464,6 @@ VERDICT_MAP = {
     # identity is its run id and its own fresh out-dir. SUFFIXED, never the
     # bare key; the d37-control record is untouched.
     "neiso-2021-2025-realized-t1h-d45r": "neiso-t1h",
-    # NYISO and MISO are NOT re-pointed here: no D50 arm carries their D60 posture
-    # (MISO's post-flip bare key adds D53's sector gate AND Q40's ratio, NYISO's
-    # adds Q41's two gates), so both bare keys are RE-SOLVED by capx D60 and these
-    # records are preserved at `<iso>-t1f-pre-d60` in that commit.
-    "nyiso-2026-2030-d45r-remeasure": "nyiso-t1f-pre-d60",
-    # capx D60 (2026-09-05) — the re-solves the flip owes, each landing on the
-    # BARE key of its ISO because no committed arm carried its post-D60 posture.
-    # Each supersedes the row above/below it, whose record is preserved at
-    # `<iso>-t1f-pre-d60` in the same commit.
-    "miso-2026-2030-d60-arm": "miso-t1f",
-    # RE-POINTED by capx D107 (2026-10-03) to `nyiso-t1f-pre-d106`: capx D106
-    # re-solved the bare `nyiso-t1f` recipe on the W0 keeper 2026-10-02-w0-nyiso
-    # (cache key 374fa81075c95ff8) and the bare key moved on to that run; this
-    # D60-R3 record keeps its own verdict, preserved byte-equal under the
-    # `-pre-d106` key in the same commit (FINDING-capx-d106-2026-10-03.md §4).
-    # The same preserve-then-overwrite the `-pre-d31` / `-pre-d33` / `-pre-d46`
-    # chain uses — a run never renders a verdict its own score contradicts.
-    "nyiso-2026-2030-d60-arm": "nyiso-t1f-pre-d106",
-    # PJM is NOT re-pointed: capx D60 pre-declared this rename (the D50 arm was
-    # solved AT what would become the post-flip bare key, 167e65187f32056b) and
-    # then REVERSED it before pushing when capx D57 merged and armed three PJM
-    # gates by owner ruling, moving the bare `pjm-t1f` recipe to
-    # 09996eca71ee80fd. D60 STOP 1 fired; the D45-R record keeps the bare key,
-    # the D50 arm keeps its suffixed key, and the PJM t1f re-solve at
-    # 09996eca71ee80fd is ROUTED (FINDING-capx-d60-2026-09-05.md).
-    # capx D60-R3 (2026-09-06) — the bare pjm-t1f RE-SOLVED on the JOINT posture
-    # (Q42 + D57's Q44-armed D48 pair + supply clearing), 09996eca71ee80fd. This
-    # D45-R record is preserved at `pjm-t1f-pre-d60`; the arm takes the bare key.
-    "pjm-2026-2030-d45r-remeasure": "pjm-t1f-pre-d60",
-    "pjm-2026-2030-d60-arm": "pjm-t1f",
-    "miso-2026-2030-d45r-remeasure": "miso-t1f-pre-d60",
     # capx-D46 (2026-09-03), the BATCHED RE-MEASURE (director r#30/r#31, owner
     # ruling Q32 STAGED): a BASELINE REFRESH, not an A/B. Every registered
     # forecast bundle was stale on up to three independent axes already measured
@@ -532,68 +497,12 @@ VERDICT_MAP = {
     "miso-2021-2025-realized-t1h-d46": "miso-t1h-pre-d53",
     "caiso-2021-2025-realized-t1h-d46": "caiso-t1h",
     "ercot-2021-2025-realized-t1h-d46": "ercot-t1h",
-    # The T1-F legs of the same batch. Run ids are the registrar's derived
-    # `<iso>-<start>-<end>-<label>` form, not the `-t1f-d46` names the
-    # pre-declaration guessed; the ids below are what --summary --label
-    # d46-remeasure actually writes, and the finding records the deviation.
-    # Each bare t1f key's prior record is preserved verbatim at `<key>-pre-d46`.
-    # RE-POINTED by capx D60 (2026-09-05, owner rulings Q40 / Q41 / Q42): the
-    # bare key moved on to the leg that carries the newly-armed posture and
-    # this record keeps its own verdict under `<iso>-t1f-pre-d60` — the
-    # preserve-then-overwrite chain (never overwriting an EARLIER preserved
-    # baseline: -pre-d53, -pre-d46, -pre-d45r ... all stand).
-    "ercot-2026-2030-d46-remeasure": "ercot-t1f-pre-d60",
-    "neiso-2026-2030-d46-remeasure": "neiso-t1f-pre-d60",
-    # CAISO is NOT re-pointed here: no D50 arm exists for it, so its bare key is
-    # re-solved by D60 instead (29f8eb372810195f) and this record is preserved
-    # then, in the re-solve commit.
-    # capx D60-R3 (2026-09-06) — the bare caiso-t1f RE-SOLVED on the post-Q42
-    # posture (29f8eb372810195f); this D46 record is preserved at
-    # `caiso-t1f-pre-d60` and the arm below takes the bare key.
-    "caiso-2026-2030-d46-remeasure": "caiso-t1f-pre-d60",
-    "caiso-2026-2030-d60-arm": "caiso-t1f",
-    # capx D50 (2026-09-04): the CCS retrofit capex-scaling A/B arms
-    # (ccs_retrofit_capex_co2_scaling=True, --golden-posture, 2026-2030),
-    # SUFFIXED BY CHARTER — never the bare keys, whose D46 / D45-R records are
-    # the controls and are untouched. --summary --label d50-ccscapex.
-    # THE BARE t1f KEYS for ERCOT and NEISO since capx D60 flipped
-    # `ccs_retrofit_capex_co2_scaling` to the default (owner ruling Q42): both
-    # arms were solved AT the post-flip bare key — 0c3e9cd5b5993bdf /
-    # 18515067bf4d2fbe, which the harness path re-resolves to EXACTLY after the
-    # flip — so each is a key-EQUALITY rename with nothing to re-solve, and each
-    # ISO's D46 control is preserved at `<iso>-t1f-pre-d60`.
-    "ercot-2026-2030-d50-ccscapex": "ercot-t1f",
-    # RE-POINTED by capx D107 (2026-10-03) to `neiso-t1f-pre-d105`: capx D105
-    # re-solved the bare `neiso-t1f` recipe on the W0 keeper 2026-10-02-w0-neiso
-    # (cache key 66fb439918cbefd6) and the bare key moved on to that run; this
-    # D50 arm keeps its own verdict, preserved byte-equal under the `-pre-d105`
-    # key in the same commit (FINDING-capx-d105-2026-10-03.md §4). ERCOT's row
-    # above is untouched: no re-solve has moved `ercot-t1f` off the D50 arm.
-    "neiso-2026-2030-d50-ccscapex": "neiso-t1f-pre-d105",
-    # PJM STAYS SUFFIXED: the identical rename was pre-declared for it and then
-    # REVERSED before pushing (see the `pjm-2026-2030-d45r-remeasure` row above)
-    # — capx D57 merged mid-lane and armed three PJM gates, so the bare
-    # `pjm-t1f` recipe moved to 09996eca71ee80fd and this arm is no longer at it.
-    "pjm-2026-2030-d50-ccscapex": "pjm-t1f-d50-ccscapex",
-    # MISO added by capx D50-R (2026-09-05): PREDECL §2.4 made this leg
-    # conditional on the PJM arm contradicting §2.2, and it did (P3's 2029 leg
-    # missed on its own falsifier), so the conditional fired on its literal terms.
     # SPP-60 (2026-09-07, owner ruling Q59) measured SPP's FIRST-EVER T1-H — no
     # prior `spp-*` key of any tier existed anywhere in ff-verdicts.json, so the
     # bare per-tier key IS this run (the nyiso-t1x precedent above). Bare
     # harness invocation at HEAD, key e586d7cae19eab13 pre-declared in
     # docs/records/spp/PRECOMMIT-spp-60-2026-09-07.md §2.1.
     "spp-2021-2025-realized-t1h-spp60": "spp-t1h",
-    # capx D105 / D106 (2026-10-03, owner ruling Q76; plan §2.1b gate (d)): the
-    # headline NEISO and NYISO T1-F recipes re-solved on the W0 keepers
-    # (2026-10-02-w0-neiso / 2026-10-02-w0-nyiso). Each takes its ISO's bare
-    # key under the LIVE-vintage convention; the superseded D50 / D60-R3 rows
-    # above are re-pointed to the preserved `-pre-d105` / `-pre-d106` keys.
-    # The sidecars already carry `verdict_key` in their meta (which
-    # `_verdict_key` prefers); these rows make the map self-consistent and are
-    # pinned by tests/scoring/test_register_forecast_verdict_map.py.
-    "neiso-2026-2030-d105-w0neiso": "neiso-t1f",
-    "nyiso-2026-2030-d106-w0nyiso": "nyiso-t1f",
 }
 
 

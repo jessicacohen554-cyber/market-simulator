@@ -10,13 +10,8 @@ system. A case with a legitimately degenerate arm — PJM and NEISO ship
 never solved — therefore differenced against a wider reference by exactly the
 missing ISOs' levels.
 
-Two layers, trivial first per CLAUDE.md's testing pattern:
-
-  1. :class:`TestCommonSetOnFixtures` — a fabricated three-ISO campaign whose
-     case arm covers two, with every number hand-computed.
-  2. :class:`TestScnCampaignLoadRegression` — the measured numbers from the
-     STATUS doc, reproduced from the committed
-     ``results/scn-campaign-load-2026-09-06/`` artifacts. No LP, no solve.
+:class:`TestCommonSetOnFixtures` runs a fabricated three-ISO campaign whose
+case arm covers two, with every number hand-computed.
 """
 
 from __future__ import annotations
@@ -234,141 +229,6 @@ class TestNoCommonIso(unittest.TestCase):
         self.assertTrue(math.isnan(row["emissions_mt"]))
         self.assertEqual(row["delta_n_isos"], 0)
         self.assertIn("NO DELTA", row["delta_coverage"])
-
-
-CAMPAIGN = (
-    Path(__file__).resolve().parents[2] / "results" / "scn-campaign-load-2026-09-06"
-)
-
-# STATUS-scn-ws5a-load-2026-09-06.md, "Routed defect", measured on the three
-# ISOs complete when it was written: the reported system-scope LOAD-HI-ORGANIC
-# 2030 delta, the correct common-set answer, and the error between them.
-STATUS_REPORTED_MT = 5.4620
-STATUS_COMMON_SET_MT = 18.8300
-STATUS_ERROR_MT = -13.368  # exactly NEISO's REF 2030 level
-STATUS_ISOS = ("ERCOT", "NEISO", "NYISO")
-
-
-# The class below reads the per-case ``full_horizon_summary.json`` files, which
-# is what ``discover_summaries`` walks -- NOT the campaign directory as a whole.
-# The guard used to test ``CAMPAIGN.is_dir()``, which stayed true after session
-# SCN-WS5A-RESOLVE-{CAISO,MISO,ERCOT} deleted every per-case summary from the
-# tree as "pre-fix slim artifacts" (commit c29f6107, 2026-09-07; the same lane
-# deleted CAISO's at 7964a50f/0b5f38fb/cf279436 and MISO's at 7200af05). With the
-# directory present and the summaries gone, ``discover_summaries`` returned zero
-# rows and the five regression tests raised KeyError/IndexError on an empty
-# frame instead of skipping -- a stale guard, not a defect in the repair it
-# pins. The guard now names the artifact the class actually reads.
-#
-# SPP-38 did NOT re-point the class at the surviving committed rollup
-# (``_rollup/campaign_emissions_by_iso.csv``, which is byte-for-byte the shape
-# ``build_iso_frame`` returns and does still reproduce all three STATUS numbers
-# -- 18.830 / 5.462 / 13.368): that rollup was last written 2026-09-06 16:35 UTC,
-# BEFORE the RESOLVE lane's re-solves, so it is a superseded vintage, and
-# ``test_the_repair_holds_over_the_whole_committed_tree`` no longer holds against
-# it (CAISO and MISO ORGANIC legs landed after the STATUS doc, moving the
-# whole-tree common-set delta 18.830 -> 101.967). Restoring the summaries or
-# re-rolling ``_rollup`` is the SCN desk's call, not a test repair
-# (docs/records/spp/FINDING-spp-38-2026-09-07.md §4).
-_SUMMARIES = (
-    sorted(CAMPAIGN.rglob("full_horizon_summary.json")) if CAMPAIGN.is_dir() else []
-)
-
-
-@unittest.skipUnless(
-    _SUMMARIES,
-    "campaign per-case full_horizon_summary.json artifacts not on disk "
-    "(deleted by SCN-WS5A-RESOLVE at c29f6107; see the note above)",
-)
-class TestScnCampaignLoadRegression(unittest.TestCase):
-    """Reproduce the routed defect's measured numbers from committed artifacts."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.summaries = C.discover_summaries(CAMPAIGN)
-        cls.iso_frame = C.build_iso_frame(cls.summaries)
-
-    def _tables(self, isos: tuple[str, ...] | None = None):
-        frame = self.iso_frame
-        if isos is not None:
-            frame = frame[frame["iso"].isin(isos)].reset_index(drop=True)
-        system = C.build_system_frame(frame)
-        return frame, system, C.build_delta_table(frame, system, "REF")
-
-    def _organic_2030(self, deltas: pd.DataFrame) -> pd.Series:
-        rows = deltas[
-            (deltas["scope"] == C.SYSTEM_LABEL)
-            & (deltas["case"] == "LOAD-HI-ORGANIC")
-            & (deltas["year"] == 2030)
-        ]
-        self.assertEqual(len(rows), 1)
-        return rows.iloc[0]
-
-    def test_the_status_docs_broken_number_is_reproduced_from_the_levels(self):
-        # The pre-repair arithmetic, recomputed here from campaign_emissions_system
-        # so the "before" in the FINDING is a measurement and not a memory.
-        _, system, _ = self._tables(STATUS_ISOS)
-
-        def level(case: str) -> float:
-            row = system[(system["case"] == case) & (system["year"] == 2030)].iloc[0]
-            return float(row["emissions_mt"])
-
-        self.assertAlmostEqual(
-            level("LOAD-HI-ORGANIC") - level("REF"), STATUS_REPORTED_MT, 3
-        )
-
-    def test_the_repair_emits_the_status_docs_common_set_number(self):
-        _, _, deltas = self._tables(STATUS_ISOS)
-        row = self._organic_2030(deltas)
-        self.assertAlmostEqual(row["emissions_mt_delta"], STATUS_COMMON_SET_MT, 3)
-        self.assertEqual(row["delta_isos"], "ERCOT+NYISO")
-        self.assertIn("NEISO", row["delta_coverage"])
-
-    def test_the_error_the_repair_removes_is_neisos_ref_level(self):
-        frame, _, deltas = self._tables(STATUS_ISOS)
-        neiso_ref_2030 = float(
-            frame[
-                (frame["iso"] == "NEISO")
-                & (frame["case"] == "REF")
-                & (frame["year"] == 2030)
-            ].iloc[0]["emissions_mt"]
-        )
-        self.assertAlmostEqual(
-            STATUS_REPORTED_MT - STATUS_COMMON_SET_MT, -neiso_ref_2030, 3
-        )
-        self.assertAlmostEqual(-neiso_ref_2030, STATUS_ERROR_MT, 3)
-        # And the repaired table no longer carries it.
-        self.assertAlmostEqual(
-            self._organic_2030(deltas)["emissions_mt_delta"], STATUS_COMMON_SET_MT, 3
-        )
-
-    def test_the_repair_holds_over_the_whole_committed_tree(self):
-        # More ISOs have landed since the STATUS doc, so the naive error grows;
-        # the common-set answer for ORGANIC is unchanged because its ISO set is.
-        _, system, deltas = self._tables()
-        row = self._organic_2030(deltas)
-        self.assertAlmostEqual(row["emissions_mt_delta"], STATUS_COMMON_SET_MT, 3)
-        naive = float(
-            system[
-                (system["case"] == "LOAD-HI-ORGANIC") & (system["year"] == 2030)
-            ].iloc[0]["emissions_mt"]
-        ) - float(
-            system[(system["case"] == "REF") & (system["year"] == 2030)].iloc[0][
-                "emissions_mt"
-            ]
-        )
-        self.assertLess(naive, 0.0)  # the sign itself flips under the defect
-        self.assertNotAlmostEqual(naive, STATUS_COMMON_SET_MT, 3)
-
-    def test_every_row_of_the_committed_tree_names_its_iso_set(self):
-        _, _, deltas = self._tables()
-        self.assertTrue((deltas["delta_n_isos"] >= 0).all())
-        system = deltas[deltas["scope"] == C.SYSTEM_LABEL]
-        for _, row in system.iterrows():
-            if row["delta_coverage"] == C.COVERAGE_FULL:
-                continue
-            self.assertIn("COMMON-SET ONLY", row["delta_coverage"])
-            self.assertTrue(row["delta_isos"])
 
 
 if __name__ == "__main__":

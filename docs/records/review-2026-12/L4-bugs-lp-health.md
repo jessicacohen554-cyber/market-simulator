@@ -115,3 +115,26 @@ Bug 3 first: no solve, and it corrects published verdicts. Then 1, 2, 4, 6, 7 an
 Short-to-metric ton conversion (CAMPD, eGRID, RGGI prices); carbon price floor and add-on logic in nine regions; capture rate on emissions; storage efficiency; emission-cap coefficients;
 stored capacity ledgers balance (their own check I4). Imports carry no CO2 in the total, by design; the exporter reports them separately.
 **Not examined:** retirement and entry economics line by line, daylight-saving alignment of prices against load, and a full search for switches that do nothing.
+
+## Fix record (2026-12-30, owner ruling on desk Q7)
+
+Rows 1, 2, 4, 6, 7 and 9 are fixed in `4c68a210`. No solve was run. All 70 keeper cache keys are unchanged; all nine default forecast keys moved.
+
+| Input to a plain forecast | Before | After |
+|---|---|---|
+| MISO solar, base year | 7.0 GW, 9.2 TWh | 20.8 GW, 40.1 TWh |
+| ERCOT solar, base year | 38.0 GW, 75.1 TWh | 30.0 GW, 71.0 TWh |
+| PJM solar, base year | 14.0 GW, 23.3 TWh | 18.0 GW, 30.0 TWh |
+| NEISO solar, base year | 2.7 GW | 3.7 GW |
+| NYISO solar, base year | 1.5 GW | 0.57 GW |
+| 2026 demand | old base year | measured 2025 grown one year: ERCOT -7.0 %, SOCO -8.8 %, CAISO -2.9 %, PJM -2.6 %, MISO -2.4 %, NYISO -0.5 %, NEISO +0.3 %, NWPP +3.4 % |
+| CO2 price 2050, 2026$/t | CAISO 152, NYISO 120, NEISO 132, PJM 0 | 90, 71, 78, 78 (PJM: RGGI member states only) |
+
+- **NYISO solar:** EIA-860 lists 2,943 MW, but about 2 GW of that is community solar that NYISO demand already nets out. The fix uses the 573 MW in NYISO's market-generator registry.
+- **Carbon rule:** where PJM's RGGI price and a federal price both apply, a member-state plant pays the higher of the two and every other plant pays the federal price. This answers board card D-1(c) for PJM. An explicit `carbon_price` replaces both.
+- **Coal:** forward lignite and PRB rail grow at the cited 1 %/yr real rate, not at general inflation.
+
+**Still open:** growth rates outside ERCOT are published from a 2026 base, so they carry one extra year; 2025 demand is not weather-normalised; PJM's build and CCS screens leave RGGI out because it covers only some states; Virginia re-enters RGGI from 2027 (it rejoined 2026-07-01, half a year is not represented).
+
+**Deleted** (1,767 files, recoverable at `4c68a210`): 23 forecast folders under `results/`, the NEISO and NYISO 2026-2050 campaign outputs, 160 dashboard run files, the ERCOT probability bands and 49 forecast verdicts. The status board now says no forecast is on file, which closes NEISO's full-solve gate on leg (b).
+**Kept:** hindcasts, crossovers (scored on 2023-2025), written findings, published benchmark anchors, test fixtures. Findings that quote a deleted run now point to history. Dead `.gitignore` rows for the deleted folders are left for the cleanup lane, as are four PJM hindcasts (d57, d67, d74, d78) whose verdict keys were already missing.

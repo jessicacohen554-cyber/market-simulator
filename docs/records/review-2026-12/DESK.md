@@ -85,7 +85,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q4 | Weekly capture of ERCOT wind/solar potential: **approved 2026-12-30 and running** (`scripts/data/capture_ercot_wind_solar.py`) |
 | Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
 | Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
-| Q7 | Fix the forecast-input bugs (L4 rows 1, 2, 4, 6, 7, 9). Existing stored forecasts are then superseded; delete nothing before a ruling (rule 31) |
+| Q7 | **Ruled and done 2026-12-30.** Forecast inputs fixed (`4c68a210`), stored 2026+ forecasts deleted. Record: L4, "Fix record". New forecasts need solves, which need the owner's OK |
 | Q8 | Create a GitHub tag on commit `bdd6f34e` (e.g. `archive-2026-12`) before anything is archived; agent sessions cannot push tags |
 | Q9 | Remove from the current tree: the MILP parquet (1.1 GB), 940 one-off probes, old session records. Kept in history under the tag |
 | Q10 | Which calibration-process rules to retire. Desk view: keep rules 20, 21 and 23, which guard against overfitting |

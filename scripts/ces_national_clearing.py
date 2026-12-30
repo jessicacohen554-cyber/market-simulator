@@ -63,10 +63,10 @@ Required columns: ``case``, ``year``, ``premium_usd_per_mwh``, ``clean_share``,
 Usage::
 
     python scripts/ces_national_clearing.py \\
-        --headline results/scn-ws2-ladder/ercot/ces_report/ercot_clean_share_vs_premium.csv \\
-        --headline results/scn-ws2-ladder/neiso/ces_report/neiso_clean_share_vs_premium.csv \\
+        --headline <ladder>/ercot/ces_report/ercot_clean_share_vs_premium.csv \\
+        --headline <ladder>/neiso/ces_report/neiso_clean_share_vs_premium.csv \\
         --target 0.80 \\
-        --out-dir results/scn-ws2-ladder/national_clearing
+        --out-dir <ladder>/national_clearing
 
     # with the uniform-share half once SCN-WS2a's target-row probe has landed:
     #   --target-row-results <csv with iso,year,clean_share[,premium_usd_per_mwh]>

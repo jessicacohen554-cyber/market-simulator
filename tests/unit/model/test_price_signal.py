@@ -54,7 +54,7 @@ class TestLookaheadReprice(unittest.TestCase):
             wind_dispatched=np.zeros((1, T)),
             solar_dispatched=np.zeros((1, T)),
         )
-        # next_year == weather_year (2024) -> growth factor exactly 1, so the
+        # next_year == the measured demand base year -> growth factor 1, so the
         # hand-computed net load is the demand itself.
         base_demand = np.array([[2000.0, 7000.0, 12000.0, 20000.0]])
         return fleet_arrays, mc_cost, result, base_demand
@@ -64,7 +64,7 @@ class TestLookaheadReprice(unittest.TestCase):
         config = ScenarioConfig(iso="ERCOT", mode="forecast")
         self.assertFalse(config.scarcity_price_overlay)  # no tail here
         signal = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=2
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=2
         )
         self.assertEqual(signal.shape, (2, 4))
         # Hour loads 2/7/12 GW clear units 1/2/3; the 20 GW hour exhausts
@@ -78,7 +78,7 @@ class TestLookaheadReprice(unittest.TestCase):
         result.wind_dispatched = np.full((1, 4), 5000.0)
         config = ScenarioConfig(iso="ERCOT", mode="forecast")
         signal = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=1
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=1
         )
         # net load [-3000, 2000, 7000, 15000]: negative clips to 0 -> the
         # cheapest unit prices it.
@@ -93,7 +93,7 @@ class TestLookaheadReprice(unittest.TestCase):
         realized_next = np.array([2000.0, 7000.0, 12000.0, 20000.0])
         signal = _lookahead_reprice_signal(
             config,
-            2024,
+            2025,
             base_demand * 999.0,  # deliberately wrong base: must be unused
             fleet_arrays,
             mc_cost,
@@ -114,13 +114,13 @@ class TestLookaheadReprice(unittest.TestCase):
             scarcity_price_overlay=True,
         )
         signal = _lookahead_reprice_signal(
-            config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=1
+            config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=1
         )
         # Same curve the runner's capacity-economics overlay uses: reserves =
         # stack top (15000) - net load, lambda = the stack price.
         stack_prices = np.array([10.0, 20.0, 50.0, 50.0])
         reserves = 15000.0 - base_demand[0]
-        expected_adder = scarcity_prices(config, 2024, reserves, stack_prices)[
+        expected_adder = scarcity_prices(config, 2025, reserves, stack_prices)[
             "scarcity_adder"
         ]
         np.testing.assert_allclose(signal[0], stack_prices + expected_adder)
@@ -145,12 +145,12 @@ class TestLookaheadReprice(unittest.TestCase):
                 scarcity_price_overlay=scarcity,
             )
             plain = _lookahead_reprice_signal(
-                config, 2024, base_demand, fleet_arrays, mc_cost, result, n_zones=2
+                config, 2025, base_demand, fleet_arrays, mc_cost, result, n_zones=2
             )
             diag: dict = {}
             with_diag = _lookahead_reprice_signal(
                 config,
-                2024,
+                2025,
                 base_demand,
                 fleet_arrays,
                 mc_cost,

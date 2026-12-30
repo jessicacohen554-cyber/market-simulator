@@ -17,6 +17,7 @@ from market_sim.config.constants import (
     FORECAST_POOL_REQUIREMENT_PRE_REFORM_BY_ISO,
     GLOBAL_ANNUAL_DEPLOYMENT_GW,
     HOURS_PER_YEAR,
+    INFLATION_RATE,
     NET_ICR_HOLD_LAST_RATIO_BY_ISO,
     NET_ICR_REQUIREMENT_MW_BY_ISO,
     RTO_RELIABILITY_REQUIREMENT_MW_BY_ISO,
@@ -4278,15 +4279,15 @@ class TestStateCarbonProgram(unittest.TestCase):
     def test_caiso_forward_years_use_projected_program_price(self):
         # EM-6 seam fix: with the default (zero) RFF path, forward CAISO years
         # carry the PROJECTED CARB price — the last measured price (2025,
-        # $28.06/t) escalated at the CARB floor-band rate (7%/yr) — not zero.
+        # $28.06/t) escalated at the CARB floor-band rate (7%/yr nominal), in
+        # the model's constant 2026 dollars — not zero.
+        projected = 28.06 * 1.07**5 / (1.0 + INFLATION_RATE) ** 4
         config = ScenarioConfig(iso="CAISO", carbon_price_path="zero")
-        self.assertAlmostEqual(
-            resolve_carbon_price(config, 2030), 28.06 * 1.07**5, places=3
-        )
+        self.assertAlmostEqual(resolve_carbon_price(config, 2030), projected, places=3)
         # An explicit RFF exogenous path is a FLOOR under the program
         # projection, not a replacement for it — owner ruling S2 (2026-09-06,
         # card D-1), executed by SCN-WS1c. This assertion previously read
-        # `== 15.0`, i.e. the mid path REPLACING CARB's $39.36/t in 2030: that
+        # `== 15.0`, i.e. the mid path REPLACING CARB's projected price in 2030: that
         # is the G-C1 defect (a named federal path SUPPRESSING the state
         # program, which made policy_bundle="tight" a carbon-price CUT on every
         # program ISO in every horizon year). The resolver now returns
@@ -4294,9 +4295,7 @@ class TestStateCarbonProgram(unittest.TestCase):
         # See tests/unit/policy/test_cap_and_trade.py::TestFederalCarbonFloor
         # for the full statement of the ruled semantics.
         config = ScenarioConfig(iso="CAISO", carbon_price_path="mid")
-        self.assertAlmostEqual(
-            resolve_carbon_price(config, 2030), 28.06 * 1.07**5, places=3
-        )
+        self.assertAlmostEqual(resolve_carbon_price(config, 2030), projected, places=3)
         self.assertGreater(resolve_carbon_price(config, 2030), 15.0)
 
 
