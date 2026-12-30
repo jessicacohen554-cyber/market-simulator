@@ -361,31 +361,21 @@ class SolveEpochScopeTest(unittest.TestCase):
     def test_a_requires_gated_epoch_reaches_only_armed_configs(self):
         S.SOLVE_EPOCHS = (
             S.SolveEpoch(
-                id="e",
-                cause="c",
-                isos=("SPP",),
-                requires="unit_outage_netload_mask_repair",
+                id="e", cause="c", isos=("SPP",), requires="unit_commitment_milp"
             ),
         )
-        armed = SimpleNamespace(
-            iso="SPP", mode="backcast", unit_outage_netload_mask_repair=True
-        )
+        armed = SimpleNamespace(iso="SPP", mode="backcast", unit_commitment_milp=True)
         self.assertEqual(S.applicable_epochs(armed), ["e"])
         self.assertEqual(S.applicable_epochs(ScenarioConfig(iso="SPP")), [])
         self.assertEqual(
             S.applicable_epochs(
-                SimpleNamespace(
-                    iso="PJM", mode="backcast", unit_outage_netload_mask_repair=True
-                )
+                SimpleNamespace(iso="PJM", mode="backcast", unit_commitment_milp=True)
             ),
             [],
         )
 
     def test_the_uc_params_epoch_spares_every_unarmed_config(self):
-        """2026-10-15a/b carry the gate of the removed MILP stage (append-only).
-
-        They still name the recorded runs that armed it and reach no live config.
-        """
+        """2026-10-15a/b re-key UC-armed runs only; no keeper arms the UC."""
         for iso in ("CAISO", "ERCOT", "MISO", "NEISO", "NYISO", "SPP"):
             unarmed = S.applicable_epochs(ScenarioConfig(iso=iso, mode="backcast"))
             armed = S.applicable_epochs(

@@ -107,11 +107,6 @@ KNOWN_DANGLING: dict[str, str] = {
     # 2026-08-03 by FFR-3D — it had been failing refactor-guards on main since
     # d12b4a8, reddening the gate for every PR (nobody's PR caused it).
     "scripts/_ff2d_crossover_adapter.py": "deleted at FFR-2A d12b4a8; deletion-provenance comments only",
-    # Deleted 2026-12-30 with the MILP unit-commitment stage (owner ruling D4,
-    # docs/records/review-2026-12/LK-milp-removal.md). The two references are the
-    # usage docstrings of dated evidence scripts under docs/records/ercot/ucmilp/
-    # (compose_ercot.py), which are kept as they ran.
-    "scripts/probes/_ucmilp_compose_span.py": "deleted 2026-12-30 with the MILP stage; dated ERCOT evidence scripts only",
     # Not a path at all: ``NNN`` is the run-number placeholder in
     # gen_caiso189_attestation.py's description of the per-promotion series
     # ("the bespoke gen_caisoNNN_attestation.py every CAISO promotion ships").

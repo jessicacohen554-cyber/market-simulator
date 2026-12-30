@@ -106,9 +106,13 @@ DATATYPE_ORDER: tuple[str, ...] = (
     "transfer-interface-limits",
     "transmission-expansion",
     "ramp-capability",
+    "uc-params",
+    "load-forecast-error",
+    "load-forecast-vintages",
     "iso-area-load",
     "counterparty-interchange",
     "iso-genmix",
+    "vlr-pocket-groups",
     "winter-fuel-inventory",
     "rggi-co2-budgets",
     "carb-cap-schedule",
@@ -718,6 +722,71 @@ NARRATIVE: dict[str, dict[str, str]] = {
             "spec in `scripts/lib/ramp_capability/<iso>.py` (PJM, MISO, CAISO). "
             "Consumed as the measured ceiling on the class-rate estimate feeding "
             "`FleetArrays.ramp10`, the 10-minute reserve-deliverability bound."
+        ),
+    },
+    "vlr-pocket-groups": {
+        "summary": (
+            "Units an ISO's voltage-and-local-reliability operating guides name, "
+            "per load pocket and outage-study group, for the UC stage's pocket "
+            "commitment rows."
+        ),
+        "reconciles": (
+            "MISO: the MTEP15 VLR study (PUCT Docket 46416, Exh. CWL-5, "
+            "Scenario 1C groups A-F) hand-transcribed with each unit's EIA-860 "
+            "prime mover / energy source / retirement year "
+            "(`data/raw/vlr-pocket-groups/miso/miso.csv`); `uc_family` is "
+            "derived from the EIA-860 identity. Per-ISO scoping is "
+            "`scripts/lib/vlr_pocket_groups/<iso>.py`. Read by "
+            "`market_sim.data.vlr_pocket_groups` only when "
+            "`vlr_pocket_commitment` is armed."
+        ),
+    },
+    "uc-params": {
+        "summary": (
+            "Measured per-plant commitment physics (unit count, HSL/LSL, "
+            "min-up/min-down, no-load heat input) for the MILP unit-commitment "
+            "stage."
+        ),
+        "reconciles": (
+            "EPA CAMPD CEMS hourly unit gross load and heat input "
+            "(`data/raw/campd-unit-level`), the facility's units of one CAMPD "
+            "unit-type family summed to one plant series (plant basis), pooled "
+            "2023-2025: `hsl_mw` (p99.5), `lsl_mw`/`mlf` (p5 of online-hour "
+            "load), `ut_h`/`dt_h` (p25 of on-runs/off-gaps), `noload_mmbtu_h` "
+            "(sum of per-unit OLS intercepts of heatInput on grossLoad) and a "
+            "class-fallback row per family (`plant_code = 0`). Per-ISO scoping "
+            "is the CAMPD state footprint in `scripts/lib/uc_params/<iso>.py` "
+            "(every ISO). Read by `market_sim.model.uc.params` only when "
+            "`unit_commitment_milp` is armed."
+        ),
+    },
+    "load-forecast-error": {
+        "summary": (
+            "Measured day-ahead load-forecast error by season x hour of day "
+            "(the forward UC commitment demand)."
+        ),
+        "reconciles": (
+            "EIA-930 BA hourly `Demand forecast` and `Demand` "
+            "(`data/raw/eia-930-hourly`) on the demand loader's filled frame, "
+            "every complete year, hours failing the 30 % data-QA cut dropped: "
+            "`bias_frac` = mean (DF - actual) / actual per meteorological "
+            "season x local hour. Read by `market_sim.data.commitment_demand` "
+            "only when `uc_commitment_demand_source` is `da_forecast` in "
+            "forecast mode."
+        ),
+    },
+    "load-forecast-vintages": {
+        "summary": (
+            "Every issued vintage of an ISO's own short-term hourly load "
+            "forecast, by issue time (SPP MTLF)."
+        ),
+        "reconciles": (
+            "SPP portal `mtlf-vs-actual` hourly `OP-MTLF-*.csv` files "
+            "(`data/raw/load-forecast-vintages/spp/<year>.zip`): issue time "
+            "from the 168 h horizon, cross-checked against the Central "
+            "prevailing stamp; past rows keep SPP's averaged actual. Read by "
+            "`market_sim.data.load_forecast_vintages` (the forecast at a "
+            "stated lead); not yet wired into a solve."
         ),
     },
     "iso-area-load": {

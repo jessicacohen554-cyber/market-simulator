@@ -13,7 +13,8 @@ forecast skill before spending more.
 | D1 | 2026-12-30 | **Do not merge or aggregate plant blocks.** It was tried and was not accurate enough. |
 | D2 | 2026-12-30 | **Parallel solving is approved** as the speed direction. |
 | D3 | 2026-12-30 | **Measured outage overlays in a backcast are accepted practice.** Not a deduction, caveat or criticism. |
-| D4 | 2026-12-30 | **Kill the MILP** (unit commitment and its RUC stage). Git history and the dated records keep the evidence. |
+| D4 | 2026-12-30 | ~~Kill the MILP~~ (replaced by D5) (unit commitment and its RUC stage). Git history and the dated records keep the evidence. |
+| D5 | 2026-12-30 | **Archive the MILP; do not remove the code.** It stays in place, off by default, with no further development. |
 
 ## Lanes
 
@@ -26,12 +27,12 @@ forecast skill before spending more.
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | done, spot-checked |
 | L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
-| LK MILP removal | 4 | `LK-milp-removal.md` | yes, own worktree | done, merged into the review branch |
+| LK MILP archive | 4 | `LK-milp-archive.md` | labels only | done: removal reverted, code kept and marked archived (D5) |
 | L7 documentation | 7 | written last, after the cuts | docs only | waiting |
 
 ## Order
 
-1. Audit lanes in parallel. 2. Desk checks the findings and merges LK. 3. Owner go/no-go on the forecast-skill
+1. Audit lanes in parallel. 2. Desk checks the findings. 3. Owner go/no-go on the forecast-skill
 test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 
 ## Rules for every lane
@@ -66,7 +67,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L4 | Transmission losses generated twice in PJM, CAISO, NYISO (0.3-1.3 %) | energy gap confirmed from the keepers; the cause was not separately checked |
 | L4 | Carbon prices escalate at a nominal 7 % in a constant-dollar model | confirmed in code |
 | L4 | One-week hand checks of the LP; demand base; leap-day slip | not re-run by the desk |
-| LK | MILP removed, no keeper changed | confirmed: diff read; fast tier re-run after the merge (11,647 passed, 0 failed); 70 of 70 keeper configs and 18 of 18 defaults give the same cache key once the checkout path is folded. The agent's 48-hour LP comparison (8 of 9 regions; PJM not run) was not repeated |
+| LK | MILP code restored | confirmed: every file outside this folder equals `bdd6f34e` before the archive labels were added |
 | L1 | The README backcast command crashes: `coal_sync_ensemble_level` is registered but `solve_and_persist` does not accept it | confirmed; it is the only such flag. Not fixed yet |
 | L1 | `run_capacity_hindcast.py --help` crashes | confirmed. Not fixed yet |
 | L1 | 1.1 GB of `docs/` is MILP parquet | confirmed: 1,119 MB |
@@ -86,4 +87,4 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q8 | Create a GitHub tag on commit `bdd6f34e` (e.g. `archive-2026-12`) before anything is archived; agent sessions cannot push tags |
 | Q9 | Remove from the current tree: the MILP parquet (1.1 GB), 940 one-off probes, old session records. Kept in history under the tag |
 | Q10 | Which calibration-process rules to retire. Desk view: keep rules 20, 21 and 23, which guard against overfitting |
-| Q11 | Merge to `main` through a PR with the `intentional-shrink` label |
+| Q11 | Merge to `main` through a PR |

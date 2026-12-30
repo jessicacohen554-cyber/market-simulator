@@ -1217,7 +1217,10 @@ def load_zone_weights(
 ) -> np.ndarray:
     """``(n_zones, HOURS_PER_YEAR)`` weights splitting a system series across zones.
 
-    The one allocation :func:`load_demand` uses. Each column sums to 1.0.
+    The one allocation :func:`load_demand` uses (and the UC commitment demand
+    reuses, :mod:`market_sim.data.commitment_demand`, so a forecast increment
+    lands in the zones exactly as the actual load does). Each column sums to
+    1.0.
 
     PJM, ERCOT, CAISO, NYISO, NEISO and MISO allocate demand by each zone's
     own measured hourly shape (from the PJM metered-load / ERCOT native-load /

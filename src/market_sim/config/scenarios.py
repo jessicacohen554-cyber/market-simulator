@@ -2259,6 +2259,12 @@ _CACHE_KEY_OPTIONAL_FIELDS = (
     # distinct key. SHARED field -- very end, per HOUSE-3. Registered IN THE
     # SAME COMMIT as the field (the nyiso-119 discipline).
     "coal_sync_ensemble_level",
+    # UC-2-SPP-B (2026-10-10, owner ruling D-5b): the coal synchronization
+    # floor RELEASE, default off, registered IN THE SAME COMMIT as the field
+    # (the nyiso-119 discipline). Byte-identical off by construction: the
+    # flag is read only in arrays.py's _compose_min_gen_floors (coal_sync_any
+    # gate), which takes the historical branch when it is False.
+    "coal_sync_floor_release",
     # pjm-h16: the whole-operating-day commitment grain for the COAL
     # synchronization window (default off) -- the coal-seam sibling of
     # mustrun_window_commitment_grain above. Dropped from the hash at its
@@ -2458,6 +2464,11 @@ _CACHE_KEY_OPTIONAL_FIELDS = (
     # emergency-pool row). No input of its own. Registered IN THE SAME COMMIT
     # as the field (the nyiso-119 discipline).
     "spp_mmu_offer_repair",
+    # UC-SPP-SPIN spinning share (default off): dropped from the hash at its
+    # default so every pre-existing run keeps its key. Byte-identical off by
+    # construction (_spp_design returns the one-family design unchanged).
+    # Registered IN THE SAME COMMIT as the field (the nyiso-119 discipline).
+    "spp_spinning_reserve_share",
     # EIA-923 CC-family heat rates (NWPP-NEXT-14, default off): dropped from
     # the hash at its default so every pre-existing run -- every ISO's keepers
     # included -- keeps its key. Byte-identical off by construction (the seam
@@ -2492,6 +2503,53 @@ _CACHE_KEY_OPTIONAL_FIELDS = (
     # backcast. Registered at False and flipped default-on in backcast in the
     # same commit. SHARED field -- very end, per HOUSE-3.
     "backcast_actual_retirement_only",
+    # MILP unit-commitment stage (lane UC-1, 2026-10-03, default off, shared):
+    # the gate and every uc_* sub-field it reads, dropped from the hash at their
+    # declared defaults so every pre-existing run -- every ISO's keepers
+    # included -- keeps its key (G-KEYS). Byte-identical off by construction
+    # (the one gated hunk in pipeline/solve.py). Registered IN THE SAME COMMIT
+    # as the fields (the nyiso-119 discipline). SHARED fields -- very end.
+    "unit_commitment_milp",
+    "uc_window_hours",
+    "uc_lookahead_hours",
+    "uc_mip_rel_gap",
+    "uc_window_time_limit_s",
+    "uc_integer_scope",
+    "uc_noload_source",
+    "uc_boundary_mode",
+    "uc_prefixing",
+    # Lane UC-SPEED (2026-10-09): the window solver path, born at its declared
+    # value and dropped from the hash there, so every committed key is unmoved
+    # (the field changes the MILP's PATH to the same optimum, never the
+    # feasible set — FINDING-ucmilp-speed-window-solve-profile-2026-10-09.md).
+    "uc_solver_preset",
+    # Lane UC-SLIM (2026-10-10): the slim window, born at its declared value
+    # and dropped from the hash there (an EXACT reduction of the window MILP
+    # before HiGHS — the same feasible set and optimum, model/uc/slim.py;
+    # FINDING-ucmilp-slim-window-2026-10-10.md).
+    "uc_slim_window",
+    # Lane UC-1-FIX-7 (2026-10-15, owner ruling UC-DESK r13): the UC window's
+    # commitment demand, born at its declared "actual" (the uc-1.6 behaviour)
+    # and dropped from the hash there, so no committed key moves.
+    "uc_commitment_demand_source",
+    # Lane UC-MISO-VLR (2026-10-15, owner ruling r13 Q1=A): the VLR load-pocket
+    # commitment requirement in the UC window, born default off and dropped
+    # from the hash there, so every committed key is unmoved. Registered IN THE
+    # SAME COMMIT as the field (the nyiso-119 discipline).
+    "vlr_pocket_commitment",
+    # Lane UC-RUC-BUILD (2026-10-16, owner ruling R12): the RUC pass of the UC
+    # stage, its load basis and the R15 DA-schedule reuse source, born at
+    # their declared defaults (off / "actual" / "") and dropped from the hash
+    # there, so every committed key is unmoved. Registered IN THE SAME COMMIT
+    # as the fields (the nyiso-119 discipline).
+    "uc_reliability_commitment",
+    "uc_ruc_load_basis",
+    "uc_da_schedule_reuse_bundle",
+    # Lane UC-SPP-SELFCOMMIT (2026-10-19, owner ruling R24): the Sector-1
+    # ST_GAS self-commitment requirement in the UC window, born default off
+    # and dropped from the hash there, so every committed key is unmoved.
+    # Registered IN THE SAME COMMIT as the field (the nyiso-119 discipline).
+    "spp_selfcommit_sector1_st_gas",
 )
 
 # The DEFAULT each ``_CACHE_KEY_OPTIONAL_FIELDS`` member is registered at, as the
@@ -3321,6 +3379,9 @@ _CACHE_KEY_OPTIONAL_FIELD_DEFAULTS: dict[str, str] = {
     # Added by SPP-71 WITH the field, in the same commit as its
     # _CACHE_KEY_OPTIONAL_FIELDS entry (the nyiso-119 discipline).
     "coal_sync_ensemble_level": "False",
+    # Added by UC-2-SPP-B WITH the field, in the same commit as its
+    # _CACHE_KEY_OPTIONAL_FIELDS entry (the nyiso-119 discipline).
+    "coal_sync_floor_release": "False",
     # Added by miso-273 WITH the field, in the same commit as its
     # _CACHE_KEY_OPTIONAL_FIELDS entry (the nyiso-119 discipline).
     "wefor_residual_short_screened_coal": "False",
@@ -3384,6 +3445,8 @@ _CACHE_KEY_OPTIONAL_FIELD_DEFAULTS: dict[str, str] = {
     "spp_mmu_offer_unavailability": "False",
     # Added by SPP-107 WITH the field (the nyiso-119 discipline).
     "spp_mmu_offer_repair": "False",
+    # Added by UC-SPP-SPIN WITH the field (the nyiso-119 discipline).
+    "spp_spinning_reserve_share": "False",
     # Added by NWPP-NEXT-14 WITH the field (the nyiso-119 discipline).
     "eia923_cc_family_heat_rates": "False",
     # Added by soco-96 WITH the field (the nyiso-119 discipline).
@@ -3396,6 +3459,30 @@ _CACHE_KEY_OPTIONAL_FIELD_DEFAULTS: dict[str, str] = {
     "seasonal_capacity_basis": "False",
     # Added by W0 (closeout-B) WITH the field (the nyiso-119 discipline).
     "backcast_actual_retirement_only": "False",
+    # Added by lane UC-1 WITH the fields (the nyiso-119 discipline).
+    "unit_commitment_milp": "False",
+    "uc_window_hours": "24",
+    "uc_lookahead_hours": "12",
+    "uc_mip_rel_gap": "1e-3",
+    "uc_window_time_limit_s": "600.0",
+    "uc_integer_scope": "'physics'",
+    "uc_noload_source": "'campd_regression'",
+    "uc_boundary_mode": "'p0_targets'",
+    "uc_prefixing": "False",
+    # Added by lane UC-SPEED WITH the field (the nyiso-119 discipline).
+    "uc_solver_preset": "'lean'",
+    # Added by lane UC-SLIM WITH the field (the nyiso-119 discipline).
+    "uc_slim_window": "True",
+    # Added by lane UC-1-FIX-7 WITH the field (the nyiso-119 discipline).
+    "uc_commitment_demand_source": "'actual'",
+    # Added by lane UC-MISO-VLR WITH the field (the nyiso-119 discipline).
+    "vlr_pocket_commitment": "False",
+    # Added by lane UC-RUC-BUILD WITH the fields (the nyiso-119 discipline).
+    "uc_reliability_commitment": "False",
+    "uc_ruc_load_basis": "'actual'",
+    "uc_da_schedule_reuse_bundle": "''",
+    # Added by lane UC-SPP-SELFCOMMIT WITH the field (the nyiso-119 discipline).
+    "spp_selfcommit_sector1_st_gas": "False",
 }
 
 
@@ -4351,6 +4438,68 @@ def crossover_unbridges_year(
     if start_year is not None and crossover_forward_year <= start_year:
         return False
     return year >= crossover_forward_year and year >= CROSSOVER_FORWARD_BOUNDARY_YEAR
+
+
+#: The MILP UC stage's rule-19 refusal set, part 1 (plan section 6; UC-DESK
+#: ruling on DESIGN b974d2c9 point 2): every P1-native commitment bridge (the
+#: shared P0 detector, ``model.commitment.caiso_ra_mustoffer_min_gen``,
+#: whichever ISO leg routes it), the CAISO RA must-offer gate with every
+#: ``caiso_ra_*`` leg that rides it, and the posture family. The UC CHOOSES the
+#: commitment state these detect or relax, so none may be armed beside it.
+#: ``(field, what it is)`` pairs; ``__post_init__`` refuses any armed member.
+UC_REFUSED_ALWAYS: tuple[tuple[str, str], ...] = (
+    ("caiso_ra_mustoffer", "the CAISO RA must-offer bridge"),
+    ("caiso_ra_startup_bridge", "the CAISO RA bridge startup-cost leg"),
+    ("caiso_ra_bridge_decommit", "the CAISO RA bridge decommit leg"),
+    ("caiso_ra_mustoffer_quantity_gate", "the CAISO RA must-offer quantity gate"),
+    ("caiso_ra_bridge_startup_aware", "the CAISO RA bridge startup-aware screen"),
+    ("caiso_ra_bridge_curtailment_release", "the CAISO RA bridge curtailment release"),
+    ("caiso_ra_startup_trajectory", "the CAISO RA bridge startup trajectory"),
+    ("ercot_gas_commitment_bridge", "the ERCOT gas commitment bridge"),
+    ("nyiso_gas_commitment_bridge", "the NYISO gas commitment bridge"),
+    ("spp_gas_commitment_bridge", "the SPP gas commitment bridge"),
+    ("pjm_gas_commitment_bridge", "the PJM gas commitment bridge"),
+    ("miso_gas_ecomin_online_floor", "the MISO CC EcoMin online floor (bridge class)"),
+    ("ercot_commitment_posture", "the ERCOT commitment posture"),
+    ("miso_commitment_posture", "the MISO commitment posture"),
+    ("spp_commitment_posture", "the SPP commitment posture"),
+)
+
+#: Part 2: the per-ISO owner rulings (card D-5). EMPTY AT BIRTH. Extended only
+#: by a commit that cites the ruling; until then an A/B lane disarms the
+#: D-5 fields in its own config delta (UC-0 FINDING section 4: the "replace"
+#: recommendations cc_mustrun_per_plant / soco_gas_st_campaign_commitment and
+#: the hard cases st_gas_mustrun_per_plant / coal_mustrun /
+#: ercot_coal_min_config_floor / gas_st_netload_drag).
+UC_REFUSED_BY_RULING: tuple[tuple[str, str], ...] = ()
+
+#: The window solver paths ``uc_solver_preset`` admits. The table that maps
+#: each name to HiGHS options is ``model/uc/solve.py::UC_SOLVER_PRESETS``
+#: (``tests/unit/model/uc/test_solve_presets.py`` holds the two in step); the
+#: validator below refuses any other name.
+UC_SOLVER_PRESET_NAMES: tuple[str, ...] = ("highs_default", "lean")
+
+#: The commitment demands ``uc_commitment_demand_source`` admits; held in step
+#: with ``data/commitment_demand.py::COMMITMENT_DEMAND_SOURCES`` by
+#: ``tests/unit/data/test_commitment_demand.py``.
+UC_COMMITMENT_DEMAND_SOURCES: tuple[str, ...] = ("actual", "da_forecast")
+
+#: The load bases ``uc_ruc_load_basis`` admits (the RUC pass's demand,
+#: ``pipeline/uc.py::ruc_load_basis_demand``). "iso_intraday_forecast" (lane
+#: UC-DA-BASIS): the ISO's own forecast vintage in force at the intraday
+#: commitment cycle (SPP: the MTLF at the 4-h ID-RUC, DESIGN-ucmilp-ruc-stage-
+#: 2026-10-16 section 2.2), admitted only for the ISOs below and in backcast.
+UC_RUC_LOAD_BASES: tuple[str, ...] = ("actual", "iso_intraday_forecast")
+
+#: ISOs with a measured intraday commitment forecast; held in step with
+#: ``data/commitment_demand.py::intraday_forecast_isos`` by
+#: ``tests/unit/data/test_commitment_demand.py``.
+UC_RUC_INTRADAY_FORECAST_ISOS: tuple[str, ...] = ("SPP",)
+
+#: ISOs ``spp_selfcommit_sector1_st_gas`` admits (lane UC-SPP-SELFCOMMIT, owner
+#: ruling R24): the Sector-1 self-commitment evidence is SPP's own
+#: (FINDING-spp-south-scarcity-2026-10-18 §3), so another ISO is its own lane.
+UC_SELFCOMMIT_ISOS: tuple[str, ...] = ("SPP",)
 
 
 @dataclass
@@ -13035,6 +13184,39 @@ class ScenarioConfig:
     # 2019-2025, median 1.045. Record:
     # docs/records/spp/PRECOMMIT-spp-71-ensemble-sync-floor-2026-09-22.md.
     coal_sync_ensemble_level: bool = False
+    # COAL SYNCHRONIZATION FLOOR RELEASE (lane UC-2-SPP-B, owner ruling D-5b
+    # 2026-10-10, decision card verbatim "Add a clean floor-off switch
+    # (Recommended)"). GATED, default False, byte-identical off: the flag is
+    # read at exactly ONE site, data/fleet/arrays.py::_compose_min_gen_floors,
+    # where ``coal_sync_any`` becomes False under it, so off no array, row or
+    # column moves. When True the step-3a synchronization FORCING is removed:
+    # no ``MECH_COAL_MUSTRUN`` min_gen floor is composed and the D-2
+    # ``coal_mustrun`` row vanishes -- while EVERYTHING ELSE the band carries
+    # stays as ``coal_sync_srmc_tranche`` built it: the ``_mustrun`` / ``_sync``
+    # SPLIT, its PRICING (fuel-free contracted share, full-SRMC spot share) and
+    # the band's AVAILABILITY BASIS (the ``coal_sync_pmin_mw`` stamp assembly.py
+    # writes is untouched, so generators_to_fleet_arrays still spares the band
+    # the statistical WEFOR / maintenance derate; measured on the SPP keeper's
+    # 2019 recipe, zeroing the stamp instead would have derated the 43 coal
+    # min-load rows by ~5 pp and moved 214 MW-mean of coal availability -- a
+    # second delta). WHY A SEPARATE SWITCH rather than
+    # ``coal_sync_srmc_tranche=False``: turning the
+    # tranche off also merges the spot ``_sync`` band back into the fuel-free
+    # ``_mustrun`` band -- in SPP 735-798 MW of PRB re-priced from $19-23 to
+    # $4.2-4.5/MWh, crossing below the cheapest CC tranche in 82-87 % of hours
+    # in the low-gas years -- a second delta that GATESPEC section 5's one-delta
+    # A/B rule forbids (PRECOMMIT-ucmilp-spp-b-2026-10-09.md section 1 and
+    # Addendum B). PURPOSE: the UC-2 floors-off arm (unit_commitment_milp=true
+    # + st_gas_mustrun_per_plant=false + this), where the MILP stage's own
+    # integer commitment (MECH 28, measured min-load mlf / min-up / min-down /
+    # no-load) is the ONE mechanism carrying coal's commitment state (rule 19
+    # [R-ONE-MECH]); it is a mechanism REMOVAL and adds none. Rule 13: no
+    # measured outcome enters; rule 21: zero free parameters (a bool). Rule 25:
+    # shared field (the sync floor is shared), armed per run only
+    # (replay_keeper --set); no ISO arms it in iso_configs. Registered in
+    # _CACHE_KEY_OPTIONAL_FIELDS at its declared False in the same commit.
+    coal_sync_floor_release: bool = False
+
     # COAL MUST-RUN REQUIRES A MEASURED ROW (pjm-h14). GATED, default False, so
     # every committed keeper in every ISO is byte-identical unarmed
     # (rule 25 [R-ISO-SCOPE]).
@@ -19310,6 +19492,25 @@ class ScenarioConfig:
     # docs/records/spp/DESIGN-spp-106-offer-side-unavailability-2026-10-01.md.
     spp_mmu_offer_unavailability: bool = False
 
+    # SPP SPINNING SHARE of Contingency Reserve (lane UC-SPP-SPIN, owner ruling
+    # r13 2026-10-15; SPP-56's object). Default off; SPP-only. Read only by
+    # _spp_design (so inert without energy_reserve_coopt), which refuses it
+    # without unit_commitment_milp. Disarm: --set
+    # spp_spinning_reserve_share=false (the pre-arm posture).
+    #
+    # WHEN TRUE, _spp_design adds a SUB-requirement to its one Contingency
+    # Reserve family system (rule 19: no second reserve system): a nested
+    # class-1 family "spp_spinning_reserve" at SPP_RSG_SPIN_MIN_SHARE (1/2,
+    # RSG Operating Process 0820EXT00002 Definitions p. 5: "At least half of
+    # the Contingency Reserve shall be Operating Reserve - Spinning") x the
+    # Contingency Reserve requirement, short at the $250/MW Spinning Reserve
+    # VRL (Protocols v119 Exhibit 4-1). Class 1 is SYNCHRONIZED: the UC stage
+    # restricts it to integer-cluster members, so an offline fast-start CT
+    # still counts toward the pooled requirement but never toward Spinning,
+    # and a committed unit's headroom (u-gated in the window, a*u/n in P1)
+    # must carry it. Zero free parameters (rule 21).
+    spp_spinning_reserve_share: bool = False
+
     # SPP-107 repair sub-gate of spp_mmu_offer_unavailability (2026-10-02; owner
     # card "Build + solve EXR"). Requires spp_mmu_offer_unavailability; SPP-only.
     #
@@ -22982,6 +23183,190 @@ class ScenarioConfig:
     # EIA's own published per-vintage BA codes, with no threshold, no
     # tolerance and nothing selected against a residual.
     benchmark_membership_vintage_union: bool = False
+    # ---------------------------------------------------------------------
+    # MILP UNIT-COMMITMENT STAGE (lane UC-1, default off, shared, ISO-armed later;
+    # docs/records/governance/uc-milp-2026-10/DESIGN-uc-milp-engine-2026-10-03.md;
+    # CLAUDE.md "Dispatch and commitment", owner ruling R2 2026-10-03).
+    # P0 -> [UC] -> P1: a rolling-horizon MILP over the year that CHOOSES the
+    # commitment of the slow-start clusters (rule 18 physics gate: min-down >
+    # POSTURE_FAST_START_MIN_DOWN_H or start >= POSTURE_FAST_START_STARTUP_PER_MW,
+    # the posture exemption inverted) and enters the scored P1 LP only as
+    # per-unit-hour bounds (ceiling = availability*u/n, floor = mlf*pbar*u,
+    # D-2 id MECH_UC_SCHEDULE = 28). The MILP never prices (rule 4): P1's duals
+    # stay THE prices. It pays start and no-load cost once, in its own
+    # objective, so the amortized P1 start markup is zeroed on its integer
+    # clusters (rule 19); every fast-start class keeps today's markup. It
+    # REPLACES the commitment bridges, the posture family, cc_mustrun_per_plant
+    # and the archived P2 wherever armed -- __post_init__ refuses the stack.
+    # Byte-identical off: the one gated hunk in pipeline/solve.py runs no
+    # statement at False. Every uc_* field is declared here once and never
+    # swept against a gate (GATESPEC section 7 clause 1). GATED CHANGE.
+    unit_commitment_milp: bool = False
+    # DA commitment horizon W (hours kept per window) -- the one-operating-day
+    # horizon every US ISO's DAM commits (constants.DA_COMMITMENT_HORIZON_HOURS,
+    # CAISO tariff section 31.3). Plan section 4 E2.
+    uc_window_hours: int = 24
+    # Look-ahead L beyond W (hours solved, not kept) so a start near the end of
+    # the day sees its payback. Plan section 4 E2 declared value; UC-0 F6 notes
+    # coal UT (36 h) exceeds W + L = 36 h, so a coal ISO's PRECOMMIT may declare
+    # a longer L (DESIGN section 8 R2). W + L <= hours.
+    uc_lookahead_hours: int = 12
+    # HiGHS mip_rel_gap per window: a window stopping on the gap is optimal to
+    # this tolerance. Plan section 4 E4 declared value; numerical, never a fit.
+    uc_mip_rel_gap: float = 1e-3
+    # HiGHS time_limit per window (s). On hit: the incumbent is accepted and
+    # the gap logged; a window with NO incumbent is a hard stop (GATESPEC
+    # section 5 kill). PLACEHOLDER until the ladder prints the wall table --
+    # owner card D-2 re-declares it (DESIGN section 8 R3).
+    uc_window_time_limit_s: float = 600.0
+    # Which clusters carry an integer: "physics" = the rule-18 gate above, the
+    # only admissible value (a second scope is a new PRECOMMIT).
+    uc_integer_scope: str = "physics"
+    # No-load cost identification: "campd_regression" = per-unit OLS intercept
+    # of CAMPD heatInput on grossLoad over online hours (closeout-PJM-decommit
+    # B0; UC-0 F7 R^2 median 0.96-0.99), class-fallback rows where no unit
+    # fits (data/clean/uc-params/<ISO>, derive_uc_cluster_params.py, rule 23).
+    uc_noload_source: str = "campd_regression"
+    # Window boundary treatment: "p0_targets" = storage SOC / cascade pond
+    # levels pinned to the P0 plan (one-sided terminal, state carried from the
+    # previous window), budget-governed units (hydro, oil, coal budgets,
+    # import bands) pinned to their P0 dispatch. DESIGN section 2.2.
+    uc_boundary_mode: str = "p0_targets"
+    # Reachability pre-fixing (plan E5): clusters P0 ran at full output with a
+    # rent margin >= start + window no-load are fixed on; clusters priced above
+    # the window's max P0 dual by a declared margin and idle in P0 are fixed
+    # off. Default OFF until ladder rung L2 proves schedule equality across
+    # arms (DESIGN section 2.3).
+    uc_prefixing: bool = False
+    # The window MILP's HiGHS solver path (lane UC-SPEED, plan E6/E7; owner
+    # ruling D-2 "Keep 3x; fund speedup", 2026-10-09): "highs_default" = the
+    # uc-1.1 path (MIP presolve on, every HiGHS heuristic and the root restart
+    # at its default); "lean" = presolve on (it pays for itself), the
+    # feasibility jump off, the root restart off, the LP heuristics on since
+    # engine uc-1.8 (FINDING-ucmilp-fix9-gated-window-slowdown-2026-10-15.md:
+    # under the reserve u-gate they supply the incumbent). A preset moves
+    # wall clock, never the optimum: the same window problem solves to the
+    # same objective within uc_mip_rel_gap (model/uc/solve.py::
+    # UC_SOLVER_PRESETS; FINDING-ucmilp-speed-window-solve-profile-2026-10-09.
+    # md, the paired equivalence gate). Born at "lean" and registered there, so
+    # no committed key moves. Admissible names: UC_SOLVER_PRESET_NAMES.
+    uc_solver_preset: str = "lean"
+    # The slim window (lane UC-SLIM, owner ruling "Try 'slim window' first",
+    # 2026-10-10): before HiGHS sees a window, drop every column its bounds
+    # pin (pinned budget units, zero-availability units, zero-CF renewable
+    # hours, commitment columns a floor or the carried history fixes, and
+    # what forcing / singleton rows then fix), the rows that leaves empty,
+    # implied or redundant, and merge parallel continuous columns (the same
+    # rows, coefficients and offer) into one — an EXACT transformation: the
+    # same feasible set in the kept columns, the fixed columns' cost as the
+    # objective offset, the same optimum (model/uc/slim.py; the paired
+    # equivalence gate of FINDING-ucmilp-slim-window-2026-10-10.md). It moves
+    # wall clock only; a within-gap tie HiGHS takes differently on the slim
+    # model is the same class of difference as a solver preset's. Born at
+    # True and registered there, so no committed key moves. False solves
+    # every window on the full model (the uc-1.1 path).
+    uc_slim_window: bool = True
+    # The demand the UC WINDOW commits against (lane UC-1-FIX-7; owner ruling
+    # UC-DESK r13, 2026-10-15; FINDING-ucmilp-diag-undercommit-2026-10-14.md
+    # cause 2, perfect foresight). "actual" = the P1 demand (uc-1.6).
+    # "da_forecast" = backcast: the BA's measured EIA-930 day-ahead demand
+    # forecast, mapped to zones by the demand loader's own weights; forecast:
+    # realised load times one plus the measured multi-year (DF - actual) /
+    # actual profile by season x hour of day (frozen derive, rule 23). P1
+    # always clears on actual load, so prices stay its duals (rule 4). No free
+    # number (data/commitment_demand.py). Admissible: UC_COMMITMENT_DEMAND_SOURCES.
+    uc_commitment_demand_source: str = "actual"
+    # VLR LOAD-POCKET COMMITMENT REQUIREMENT (lane UC-MISO-VLR, owner ruling
+    # 2026-10-15 r13, decision card Q1 = "A"). GATED, default False,
+    # byte-identical off (the one consumer, pipeline.uc.UcStage, builds no
+    # requirement and the window adds no row). When True, every UC window adds,
+    # per load-pocket group of the ISO's ``vlr-pocket-groups`` partition
+    # (MTEP15 VLR study, PUCT 46416 Exh. CWL-5 Scenario 1C) and per hour,
+    #   sum_{c in group} u[c, t] >= min(N, units available in the group at t),
+    # N = constants.VLR_GROUP_MIN_COMMITTED_UNITS per group (groups that land
+    # on the same cluster set add). A u-floor in the commitment stage, never a
+    # P floor: committed units dispatch freely from their min-load up, and P1
+    # sees the requirement only through the MECH 28 schedule bounds. The row is
+    # an integer commitment row (MISO's own SCUC form, Wang & Chen, FERC 2018)
+    # and is not priced (rule 4: P1's duals stay the prices). Driver / window /
+    # forward story (rule 17): the op-guide N-1-G-1 pocket need; every hour (an
+    # op guide commits for the next day's peak hour, 2025 MISO SOM fn 7); the
+    # groups hold forward until their units retire (the fleet drops a retired
+    # unit's cluster). Rule 19: it REPLACES the ST_GAS per-plant must-run floor
+    # (refused together below); rule 21: zero fitted values (the groups are
+    # the source's, N is the ruling's). Requires unit_commitment_milp; the
+    # ISO must carry a ``vlr-pocket-groups`` partition (MISO only), else the
+    # stage raises. FINDING-ucmiso-vlr-phase0-2026-10-15.md;
+    # PRECOMMIT-ucmiso-vlr-2026-10-15.md.
+    vlr_pocket_commitment: bool = False
+    # RELIABILITY-COMMITMENT (RUC) PASS of the UC stage (lane UC-RUC-BUILD;
+    # owner ruling R12, 2026-10-16; DESIGN-ucmilp-ruc-stage-2026-10-16.md
+    # section 2). GATED, default False, byte-identical off (pipeline/solve.py
+    # runs no RUC statement at False). Armed: after the DA windows and P1
+    # ("P1a"), a zero-LP screen marks the hours of P1a with energy slack or a
+    # reserve shortfall above the LP's own primal feasibility tolerance; the
+    # windows of those days are re-solved with the same UcWindowModel, add-only
+    # (u >= the DA schedule), against the RUC load basis, with every dispatch
+    # column at the rule-9 epsilon and the commitment priced at start + no-load
+    # + minimum-load energy, P1's penalties unchanged; the sweep runs forward
+    # until the carried state rejoins the DA schedule. The final schedule is
+    # injected through the same MECH 28 bounds and P1 is re-solved ("P1b", the
+    # scored P1). A year with no trigger hour keeps P1a: identical to the arm
+    # without RUC. Never priced (rule 4): RUC start / no-load go to the uplift
+    # sidecar. Rule 17: driver = a P1a shortfall, window = the swept days,
+    # forward story = DESIGN section 2.2. Rule 21: zero free parameters.
+    # Requires unit_commitment_milp and uc_commitment_demand_source=
+    # "da_forecast" (at "actual" the DA windows already commit on the RUC
+    # basis, so the pass is a no-op).
+    uc_reliability_commitment: bool = False
+    # The demand the RUC windows commit against. "actual" = the P1 demand
+    # (realised load): perfect intraday foresight, declared as the upper bound
+    # of a measured intraday basis (DESIGN section 2.2).
+    # "iso_intraday_forecast" (SPP backcast only; lane UC-DA-BASIS) = the P1
+    # demand plus SPP's MTLF error at the vintage in force at the last 4-h
+    # ID-RUC cycle at least one cycle before the hour (Protocols section
+    # 4.4.1; data/commitment_demand.py::intraday_commitment_demand).
+    # Admissible: UC_RUC_LOAD_BASES.
+    uc_ruc_load_basis: str = "actual"
+    # DA-SCHEDULE REUSE ACROSS RUNS (owner ruling R15, 2026-10-16; DESIGN
+    # section 2.5). A committed bundle directory ("" = off). When set, the UC
+    # stage reads the DA schedule from that bundle's
+    # hourly/uc_schedule_<y>.parquet instead of re-solving the DA windows, but
+    # ONLY when this run's UC input digest (pipeline/uc.py::uc_input_digest)
+    # equals the input_digest that bundle's uc_solve_log_<y>.json recorded --
+    # digest equality certifies the same DA problem, the certificate the
+    # in-process pass-2 reuse already relies on. A mismatch or a missing year
+    # RAISES (never a silent re-solve). Explicit opt-in, recorded in
+    # run_config.json (scenario_config) and the log's engine.reused_schedule.
+    # Requires unit_commitment_milp.
+    uc_da_schedule_reuse_bundle: str = ""
+    # SECTOR-1 ST_GAS SELF-COMMITMENT REQUIREMENT (lane UC-SPP-SELFCOMMIT,
+    # owner ruling R24, 2026-10-18; FINDING-spp-south-scarcity-2026-10-18 §5
+    # P1; DESIGN-uc-spp-selfcommit-2026-10-19.md). GATED, default False,
+    # byte-identical off (the one consumer, pipeline.uc.UcStage, builds no
+    # requirement and the window adds no row). When True, every UC window adds
+    #   u[c, t] >= min(UC_SELFCOMMIT_MIN_UNITS_ONLINE, units available at t)
+    # for each integer ST_GAS cluster c of a plant whose EIA-860 Sector is in
+    # UC_SELFCOMMIT_EIA860_SECTORS (1, Electric Utility) and whose
+    # thermal-tranche artifact row publishes a positive pooled CEMS
+    # ``online_frac``, over the plant's measured window: round(online_frac x
+    # hours) placed as whole operating days ranked by the day's mean P1 system
+    # load (the SPP-64 / spp-27 placement helpers of the per-plant ST_GAS
+    # floor). A u-floor in the commitment stage, never a P floor: the online
+    # unit dispatches freely from its measured min-load (uc-params mlf, the
+    # output-coupling row) up, and P1 sees the requirement only through the
+    # MECH 28 schedule bounds. Integer rows, never priced (rule 4).
+    # Rule 17: driver = utility self-commitment for native load (EIA-860
+    # Sector 1; SPP MMU self-commitment whitepaper 2019); window = the
+    # measured online_frac days, relaxed on outage and inside a carried
+    # min-down; forward story = Sector re-reads at each EIA-860 vintage and
+    # online_frac re-derives from each multi-year CAMPD vintage (the forecast
+    # emission-rate family, rule 13 admissible; DESIGN §3). Rule 19: it
+    # REPLACES st_gas_mustrun_per_plant (and its p25 level swap), refused
+    # together below. Rule 21: zero fitted values. Requires
+    # unit_commitment_milp; SPP only (UC_SELFCOMMIT_ISOS): the Sector-1
+    # evidence is SPP's own (rule 25), a transfer is its own lane.
+    spp_selfcommit_sector1_st_gas: bool = False
 
     def __post_init__(self) -> None:
         # YAML round-trip type repair: YAML has no tuple type, so a config
@@ -24257,6 +24642,11 @@ class ScenarioConfig:
                 "spp_mmu_offer_unavailability is SPP-only (SPP-106: the SPP MMU's "
                 "own measured unavailability classes, rule 25)."
             )
+        if self.spp_spinning_reserve_share and str(self.iso) != "SPP":
+            raise ValueError(
+                "spp_spinning_reserve_share is SPP-only (RSG Operating Process "
+                "p. 5, rule 25)."
+            )
         if self.spp_mmu_offer_repair and not self.spp_mmu_offer_unavailability:
             raise ValueError(
                 "spp_mmu_offer_repair is a sub-gate of spp_mmu_offer_unavailability "
@@ -24464,6 +24854,154 @@ class ScenarioConfig:
         # gate did not apply, and it drops from the hash on the frozen
         # ``"False"`` drop value -- which keeps those bundles on keys that move
         # only by Act B, exactly like every other config.
+        # MILP unit-commitment stage (lane UC-1; DESIGN section 5; UC-DESK
+        # review of DESIGN b974d2c9, point 2). Rule 19 by refusal, DATA-DRIVEN:
+        # the two tuples UC_REFUSED_ALWAYS / UC_REFUSED_BY_RULING at module
+        # level are the whole refusal set. The hard cases UC-0 section 4 names
+        # (st_gas_mustrun_per_plant, the coal floors, the drags) and its two
+        # "replace" recommendations (cc_mustrun_per_plant,
+        # soco_gas_st_campaign_commitment) are owner card D-5 per ISO: an A/B
+        # lane disarms them in its config delta until a ruling commit extends
+        # UC_REFUSED_BY_RULING. The archived P2 is a solve_and_persist kwarg
+        # (``commitment`` / ``--enable-legacy-p2``), not a field, so it is
+        # refused where it lives (run_calibration_full.enforce_legacy_p2_kwargs).
+        if self.vlr_pocket_commitment:
+            if not self.unit_commitment_milp:
+                raise ValueError(
+                    "vlr_pocket_commitment is a row of the MILP UC window; it "
+                    "needs unit_commitment_milp=True."
+                )
+            if self.st_gas_mustrun_per_plant:
+                raise ValueError(
+                    "vlr_pocket_commitment REPLACES st_gas_mustrun_per_plant "
+                    "(rule 19 [R-ONE-MECH]; owner ruling 2026-10-15): disarm "
+                    "the per-plant ST_GAS floor."
+                )
+        if self.spp_selfcommit_sector1_st_gas:
+            if not self.unit_commitment_milp:
+                raise ValueError(
+                    "spp_selfcommit_sector1_st_gas is a row of the MILP UC "
+                    "window; it needs unit_commitment_milp=True."
+                )
+            if str(self.iso or "").upper() not in UC_SELFCOMMIT_ISOS:
+                raise ValueError(
+                    "spp_selfcommit_sector1_st_gas is scoped to "
+                    f"{UC_SELFCOMMIT_ISOS} (rule 25 [R-ISO-SCOPE]: the Sector-1 "
+                    f"self-commitment evidence is SPP's own); got iso={self.iso!r}."
+                )
+            _stacked = [
+                name
+                for name in ("st_gas_mustrun_per_plant", "st_gas_mustrun_p25_level")
+                if getattr(self, name, False)
+            ]
+            if _stacked:
+                raise ValueError(
+                    "spp_selfcommit_sector1_st_gas REPLACES the per-plant ST_GAS "
+                    "floor (rule 19 [R-ONE-MECH]; owner ruling R24): disarm "
+                    + ", ".join(_stacked)
+                )
+        if self.unit_commitment_milp:
+            _armed = [
+                f"{name} ({what})"
+                for name, what in (*UC_REFUSED_ALWAYS, *UC_REFUSED_BY_RULING)
+                if getattr(self, name, False)
+            ]
+            if _armed:
+                raise ValueError(
+                    "unit_commitment_milp REPLACES every commitment bridge and "
+                    "the posture family (rule 19: one mechanism for commitment "
+                    "state; CLAUDE.md 'Dispatch and commitment'); disarm: "
+                    + ", ".join(_armed)
+                )
+            if self.uc_window_hours < 1 or self.uc_window_hours > self.hours:
+                raise ValueError(
+                    "uc_window_hours must be in [1, hours] "
+                    f"(got {self.uc_window_hours}, hours={self.hours})."
+                )
+            if (
+                self.uc_lookahead_hours < 0
+                or self.uc_window_hours + self.uc_lookahead_hours > self.hours
+            ):
+                raise ValueError(
+                    "uc_lookahead_hours must be >= 0 with uc_window_hours + "
+                    f"uc_lookahead_hours <= hours (got {self.uc_lookahead_hours})."
+                )
+            if not (0.0 < self.uc_mip_rel_gap < 1.0):
+                raise ValueError(
+                    f"uc_mip_rel_gap must lie in (0, 1) (got {self.uc_mip_rel_gap})."
+                )
+            if self.uc_window_time_limit_s <= 0.0:
+                raise ValueError(
+                    "uc_window_time_limit_s must be positive "
+                    f"(got {self.uc_window_time_limit_s})."
+                )
+            if self.uc_integer_scope != "physics":
+                raise ValueError(
+                    "uc_integer_scope: 'physics' is the only admissible scope "
+                    f"(got {self.uc_integer_scope!r}); a second scope is a new "
+                    "PRECOMMIT."
+                )
+            if self.uc_noload_source != "campd_regression":
+                raise ValueError(
+                    "uc_noload_source: 'campd_regression' is the only admissible "
+                    f"source (got {self.uc_noload_source!r})."
+                )
+            if self.uc_boundary_mode != "p0_targets":
+                raise ValueError(
+                    "uc_boundary_mode: 'p0_targets' is the only admissible mode "
+                    f"(got {self.uc_boundary_mode!r})."
+                )
+            if self.uc_solver_preset not in UC_SOLVER_PRESET_NAMES:
+                raise ValueError(
+                    "uc_solver_preset must be one of "
+                    f"{UC_SOLVER_PRESET_NAMES} (got {self.uc_solver_preset!r})."
+                )
+        if self.uc_commitment_demand_source not in UC_COMMITMENT_DEMAND_SOURCES:
+            raise ValueError(
+                "uc_commitment_demand_source must be one of "
+                f"{UC_COMMITMENT_DEMAND_SOURCES} "
+                f"(got {self.uc_commitment_demand_source!r})."
+            )
+        if (
+            self.uc_commitment_demand_source != "actual"
+            and not self.unit_commitment_milp
+        ):
+            raise ValueError(
+                "uc_commitment_demand_source is read only by the UC window: "
+                "arm unit_commitment_milp or leave it 'actual'."
+            )
+        if self.uc_ruc_load_basis not in UC_RUC_LOAD_BASES:
+            raise ValueError(
+                f"uc_ruc_load_basis must be one of {UC_RUC_LOAD_BASES} (got "
+                f"{self.uc_ruc_load_basis!r}); a measured intraday basis is "
+                "added with its intake (lane UC-DF-AUDIT), not before."
+            )
+        if self.uc_ruc_load_basis == "iso_intraday_forecast" and (
+            self.iso not in UC_RUC_INTRADAY_FORECAST_ISOS or self.mode != "backcast"
+        ):
+            raise ValueError(
+                "uc_ruc_load_basis='iso_intraday_forecast' reads the ISO's own "
+                f"measured forecast vintages: backcast only, ISOs "
+                f"{UC_RUC_INTRADAY_FORECAST_ISOS} (got iso={self.iso!r}, "
+                f"mode={self.mode!r}); use 'actual' elsewhere."
+            )
+        if self.uc_reliability_commitment:
+            if not self.unit_commitment_milp:
+                raise ValueError(
+                    "uc_reliability_commitment is a pass of the MILP UC stage; "
+                    "it needs unit_commitment_milp=True."
+                )
+            if self.uc_commitment_demand_source != "da_forecast":
+                raise ValueError(
+                    "uc_reliability_commitment needs uc_commitment_demand_source="
+                    "'da_forecast': at 'actual' the DA windows already commit on "
+                    "the RUC basis, so the pass would be a no-op."
+                )
+        if self.uc_da_schedule_reuse_bundle and not self.unit_commitment_milp:
+            raise ValueError(
+                "uc_da_schedule_reuse_bundle is read only by the UC stage: arm "
+                "unit_commitment_milp or leave it ''."
+            )
 
     @property
     def real_discount_rate(self) -> float:
@@ -25640,6 +26178,7 @@ TIER_TAGS: dict[str, int] = {
     "coal_lignite_mustrun_override": 3,
     "coal_prb_mustrun_override": 3,
     "coal_mustrun_per_plant": 3,
+    "coal_sync_floor_release": 3,
     "ercot_coal_min_config_floor": 3,
     "ct_mustrun_per_plant": 3,
     "ct_mustrun_floor_frac": 3,
@@ -25795,10 +26334,44 @@ TIER_TAGS: dict[str, int] = {
     # (multiplicative; economic-to-emergency slice as a scarcity-priced zonal
     # pool at VOLL - epsilon); no free number of its own (rule 21).
     "spp_mmu_offer_repair": 1,
+    # Structural gate (1): SPP's published >= 1/2 Spinning share of Contingency
+    # Reserve (RSG Operating Process p. 5) priced at the published $250/MW
+    # Spinning Reserve VRL (Protocols Exhibit 4-1); no free number (rule 21).
+    "spp_spinning_reserve_share": 1,
     # Structural gate (1): the plant-day measured gas/oil mix (CAMPD CO2 /
     # heat-input identity on Part 75 factors); no free number of its own
     # (rule 21). Backcast-only (rule 13).
     "dual_fuel_measured_oil_burn": 1,
+    # MILP unit-commitment stage (lane UC-1): structural gate and its declared
+    # solver / horizon settings (1); no free number of its own (rule 21) --
+    # every cluster parameter is measured (data/clean/uc-params) or published
+    # (the NREL class tables), never fitted.
+    "unit_commitment_milp": 1,
+    "uc_window_hours": 1,
+    "uc_lookahead_hours": 1,
+    "uc_mip_rel_gap": 1,
+    "uc_window_time_limit_s": 1,
+    "uc_integer_scope": 1,
+    "uc_noload_source": 1,
+    "uc_boundary_mode": 1,
+    "uc_prefixing": 1,
+    "uc_solver_preset": 1,
+    "uc_slim_window": 1,
+    # Lane UC-1-FIX-7: structural (which demand the UC commits against); no
+    # free number of its own (rule 21) -- the backcast series is measured
+    # EIA-930 DF, the forward profile a frozen derive of it.
+    "uc_commitment_demand_source": 1,
+    "vlr_pocket_commitment": 1,
+    # Lane UC-RUC-BUILD (owner rulings R12 / R15): structural (the RUC pass
+    # and its load basis) with no free number of its own (rule 21), and the
+    # DA-schedule reuse source (a provenance path; digest-certified identical
+    # schedule, so it moves wall clock only).
+    "uc_reliability_commitment": 1,
+    "uc_ruc_load_basis": 1,
+    "uc_da_schedule_reuse_bundle": 1,
+    # Lane UC-SPP-SELFCOMMIT (owner ruling R24): structural (a measured
+    # commitment requirement) with no free number of its own (rule 21).
+    "spp_selfcommit_sector1_st_gas": 1,
     # closeout-SOCO-w3 DIAGNOSTIC (rule 13: never a keeper input).
     "diagnostic_coal_metered_online_floor": 1,
 }

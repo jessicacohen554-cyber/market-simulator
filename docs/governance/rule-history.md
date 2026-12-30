@@ -1841,25 +1841,10 @@ builder and its duals are the prices; RUC start / no-load are reported in the up
 schedule enters P1 through the same MECH 28 bounds, no new floor family. Every keeper unchanged (none arms the
 stage). Built by lane UC-RUC-BUILD (engine uc-1.9) in the same PR.
 
-## 34. Dispatch and commitment — the MILP UC stage removed (owner, 2026-12-30)
-
-**Owner ruling D4, verbatim** (review desk 2026-12): *"Let's kill the MILP then if it's not useful"*.
-
-**Scope.** No rule ordinal or ID is added or changed. The texts of §32 and §33 leave CLAUDE.md "Dispatch and
-commitment (per year)" and `model-methodology-spec.md` §1.6/§1.9, which again say what §32 quotes under "What it said
-before": P0 and P1 are the only two passes, pure LP, no MIP. The stage, its RUC pass and every field that served
-them are deleted (rule 26 `[R-DELETE]`), not disabled.
-
-**Why.** Rejected on all six ISOs tested; the table and the pointers are in
-`docs/records/review-2026-12/LK-milp-removal.md`. **Kept:** the three commitment bridges, the posture family, the SPP
-stale-data repair, floor-mechanism id 28 as a retired id, and the epoch ids 2026-10-15a/-15b/-18a (append-only). No
-keeper armed the stage, so no keeper key or determination moves.
-
-## 35. Changes to this file
+## 34. Changes to this file
 
 | date | change |
 |---|---|
-| 2026-12-30 | Added §34: **the MILP UC stage removed** (owner ruling D4, verbatim in §34); it reverses the text of §32 and §33. No rule ordinal, keeper or determination moves. "Changes to this file" renumbered §34 → §35. |
 | 2026-10-16 | Added §33: **the UC stage's RUC re-solve** in "Dispatch and commitment (per year)" (owner ruling R12, verbatim in §33): the optional default-off reliability-commitment re-solve is part of the UC stage; no other pass is a MIP. Spec §1.6 carries the same sentence. No rule ordinal, keeper or determination moves. "Changes to this file" renumbered §33 → §34 (no external reference cited §33). |
 | 2026-10-03 | Added §32: **the MILP UC stage** in "Dispatch and commitment (per year)" (owner ruling R2, verbatim in §32): P0 → [UC] → P1, P1 stays the pure-LP pricer, the optional default-off UC stage is the only MIP and never prices. Spec §1.6/§1.9 carry the same substitution. No rule ordinal, keeper or determination moves. "Changes to this file" renumbered §32 → §33 (no external reference cited §32). |
 | 2026-10-03 | Added §31: **rubric v3.20** (owner rulings R-57/R-58, verbatim in §31): the rule-22 lone-C3c standing rule runs after the owner-signed scoped-ledger, configuration-exception and reference-coverage routes. No determination moves. "Changes to this file" renumbered §31 → §32 (the only external citation of §31 is the new one in `calibration_verdict.py`). |
