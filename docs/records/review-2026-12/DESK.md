@@ -80,7 +80,7 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q1 | Score 2025 as a final year (NYISO becomes NOT-YET) |
 | Q2 | Adopt the five-metric rubric with the model's own CO2 first (L8) |
 | Q3 | Freeze the in-house build and retirement logic; borrow fleets from ReEDS or PyPSA-USA |
-| Q4 | Weekly capture of ERCOT wind/solar potential (kept online for 7 days only) |
+| Q4 | Weekly capture of ERCOT wind/solar potential: **approved 2026-12-30 and running** (`scripts/data/capture_ercot_wind_solar.py`) |
 | Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
 | Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
 | Q7 | Fix the forecast-input bugs (L4 rows 1, 2, 4, 6, 7, 9). Existing stored forecasts are then superseded; delete nothing before a ruling (rule 31) |

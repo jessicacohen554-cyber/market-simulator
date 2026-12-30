@@ -75,3 +75,9 @@ derivation project, not a fetch, and out of scope for this holdout intake
 **Net: no new ERCOT HSL years were added.** 2018–2022 and H1-2026 remain
 unfetchable without ERCOT Data Portal credentials this session does not
 have.
+
+## 2026-12 onward: weekly capture (`np6-capture/`)
+
+`scripts/data/capture_ercot_wind_solar.py` saves the last file ERCOT publishes each day for the four reports above (NP4-732, -737, -742, -745)
+from the free listing, which keeps about 7 days. First hour held: 2026-12-20 23:00 (hour beginning, ERCOT prevailing time). Raw bytes as published.
+Not yet read by `build_ercot_hsl.py`. January to mid-December 2026 is not covered.
