@@ -22,7 +22,7 @@ forecast skill before spending more.
 | L1 cleanup map | 1 | `L1-cleanup.md` | no | launched |
 | L2 speed | 2 | `L2-speed.md` | no | launched |
 | L3 critical review | 3 | `L3-critical-review.md` | no | done, spot-checked |
-| L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | launched |
+| L4 bugs and LP health | 4, 5 | `L4-bugs-lp-health.md` | no | done, spot-checked |
 | L6 gap vs GenX / US-REGEN | 6 | `L6-gap-analysis.md` | no | done, spot-checked |
 | L8 benchmarks and skill | 8 | `L8-benchmarks.md` | no | done, spot-checked |
 | L9 2026 data | 9 | `L9-data-2026.md` | no | done, spot-checked |
@@ -61,6 +61,11 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | L9 | SPP 2026 availability | open: the folder-listing call was denied by the permission check. Not retried; needs the owner |
 | L8 | SPP 2019-20 CO2 actual about 50 Mt too high (plant 2953 output fault) | confirmed: EIA-923 shows 1.18 TWh in 2019 |
 | L8 | Corrected CO2: model 3.3 % vs 5.9 % last year vs 2.8 % price rule (52 region-years) | table reproduced from `baselines.csv`. **Narrowed:** the 2.8 % rule borrows the model's own fossil total, so it is a test of the dispatch split, not a stand-alone alternative to the model |
+| L4 | Forecast solar cut by the 2024 construction ramp: MISO -32 %, NYISO -22 %, ERCOT -16 % | confirmed: script re-run, and the totals equal the stored 2026 runs |
+| L4 | Forecast starting fleet stale: MISO solar 7.0 vs 20.8 GW, ERCOT 38.0 vs 30.0 GW | confirmed: script re-run |
+| L4 | Transmission losses generated twice in PJM, CAISO, NYISO (0.3-1.3 %) | energy gap confirmed from the keepers; the cause was not separately checked |
+| L4 | Carbon prices escalate at a nominal 7 % in a constant-dollar model | confirmed in code |
+| L4 | One-week hand checks of the LP; demand base; leap-day slip | not re-run by the desk |
 
 ## Waiting on the owner
 
@@ -72,3 +77,4 @@ test (PRECOMMIT first). 4. Fixes, archive and speed work. 5. Documentation.
 | Q4 | Weekly capture of ERCOT wind/solar potential (kept online for 7 days only) |
 | Q5 | Free keys for PJM and ERCOT; approve the SPP listing; PJM republishing terms |
 | Q6 | Go/no-go on the forecast-skill test in L8 (18 region-year solves plus 15 outage draws) |
+| Q7 | Fix the forecast-input bugs (L4 rows 1, 2, 4, 6, 7, 9). Existing stored forecasts are then superseded; delete nothing before a ruling (rule 31) |
