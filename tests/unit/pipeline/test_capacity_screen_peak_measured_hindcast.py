@@ -193,7 +193,9 @@ class TestSeamPeakArmed(_SeamCase):
     def test_unarmed_hindcast_screens_see_the_GROWN_weather_peak(self):
         """The pre-gate behaviour, pinned so the repair cannot be silent."""
         peaks, _ = self.run_seam(armed=False)
-        config = ScenarioConfig(iso=ISO, weather_year=2024, datacenter_load_path="off")
+        config = ScenarioConfig(
+            iso=ISO, weather_year=2024, datacenter_load_path="off", hindcast=True
+        )
         base = np.full((1, HOURS), PEAK_BY_YEAR[2024])
         expected = float(runner._scale_demand(base, config, 2025).sum(axis=0).max())
         self.assertAlmostEqual(peaks[2025], expected, places=6)
